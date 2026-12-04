@@ -125,20 +125,33 @@ export function initHeroFrames({ lenis } = {}) {
   const dots = [...root.querySelectorAll('[data-dot]')];
   const stageFilm = root.querySelector('.hero-bg');
   const FILM = mobile ? 2.4 : 2.7;   // seconds per film
-  const LAST = packs.length - 1;
 
-  let state = 0, busy = true, engaged = false, releasing = false;
+  // `played` = how many films have run forward: 0 = Love Apple at its first frame,
+  // 1 = Love Apple played, 2 = Mozzy played, 3 = Changer played. Scrolling down runs the
+  // next film forward; scrolling up runs the current film backwards, then drains its colour.
+  const STEPS = packs.length;
+  let played = 1, busy = true, engaged = false, releasing = false;
   const setProgress = (i, v) => { packs[i].progress = v; draw(packs[i]); };
 
-  ghosts.forEach((g, i) => gsap.set(g, { yPercent: 110, opacity: 0 }));
+  ghosts.forEach((g) => gsap.set(g, { yPercent: 110, opacity: 0 }));
   copies.forEach((c, i) => i && gsap.set(c, { autoAlpha: 0 }));
   nows.forEach((n, i) => i && gsap.set(n, { opacity: 0 }));
   layers.forEach((l, i) => gsap.set(l, { clipPath: i ? 'circle(0% at 55% 110%)' : 'circle(150% at 55% 110%)' }));
   fills.forEach((f) => gsap.set(f, { scaleX: 0, transformOrigin: 'left' }));
 
-  const playFilm = (tl, i, at) => tl
-    .fromTo(packs[i], { progress: 0 }, { progress: 1, duration: FILM, ease: 'power1.inOut', onUpdate: () => draw(packs[i]) }, at)
-    .fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: FILM, ease: 'power1.inOut' }, at);
+  const film = (tl, i, at, fwd = true) => tl
+    .fromTo(packs[i], { progress: fwd ? 0 : 1 }, { progress: fwd ? 1 : 0, duration: FILM, ease: 'power1.inOut', onUpdate: () => draw(packs[i]) }, at)
+    .fromTo(fills[i], { scaleX: fwd ? 0 : 1 }, { scaleX: fwd ? 1 : 0, duration: FILM, ease: 'power1.inOut' }, at);
+
+  function swapText(tl, from, to, at) {
+    const fwd = to > from;
+    tl.to(ghosts[from], { yPercent: fwd ? -110 : 110, opacity: 0, duration: 0.55, stagger: 0.03, ease: 'power2.in' }, at)
+      .fromTo(ghosts[to], { yPercent: fwd ? 110 : -110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, at + 0.55)
+      .to(copies[from], { autoAlpha: 0, y: fwd ? -24 : 24, duration: 0.4 }, at)
+      .fromTo(copies[to], { autoAlpha: 0, y: fwd ? 24 : -24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, at + 0.6)
+      .to(nows[from], { opacity: 0, duration: 0.3 }, at)
+      .to(nows[to], { opacity: 1, duration: 0.4 }, at + 0.6);
+  }
 
   function finish() {
     // short cool-down so trackpad momentum can't trigger the next film by itself
@@ -154,41 +167,43 @@ export function initHeroFrames({ lenis } = {}) {
     .to(ghosts[0], { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.2);
   intro.pause();
   Promise.race([packReady[0], new Promise((r) => setTimeout(r, 3500))]).then(() => {
-    playFilm(intro, 0, 0.5);
+    film(intro, 0, 0.5);
     intro.play();
   });
 
-  function go(to) {
-    if (busy || to === state || to < 0 || to > LAST) return;
+  // One step forward (+1) or back (-1). Returns false if there is nowhere to go.
+  function step(dir, done = finish) {
+    const to = played + dir;
+    if (to < 0 || to > STEPS) return false;
     busy = true;
-    const from = state; state = to;
-    const fwd = to > from;
-    const tl = gsap.timeline({ onComplete: finish });
-    // text + ghost swap
-    tl.to(ghosts[from], { yPercent: fwd ? -110 : 110, opacity: 0, duration: 0.55, stagger: 0.03, ease: 'power2.in' }, 0)
-      .fromTo(ghosts[to], { yPercent: fwd ? 110 : -110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, 0.55)
-      .to(copies[from], { autoAlpha: 0, y: fwd ? -24 : 24, duration: 0.4 }, 0)
-      .fromTo(copies[to], { autoAlpha: 0, y: fwd ? 24 : -24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.6)
-      .to(nows[from], { opacity: 0, duration: 0.3 }, 0)
-      .to(nows[to], { opacity: 1, duration: 0.4 }, 0.6);
-
-    if (fwd) {
-      // colour pours in from below, then the new film plays in full
-      for (let i = from + 1; i <= to; i++) {
+    const tl = gsap.timeline({ onComplete: done });
+    if (dir > 0) {
+      const i = to - 1;                       // film to play forward
+      if (i > 0) {
         setProgress(i, 0);
-        tl.to(layers[i], { clipPath: 'circle(150% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, 0.05 * (i - from));
-        if (i < to) tl.set(fills[i], { scaleX: 1 }, 0);
+        tl.to(layers[i], { clipPath: 'circle(150% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, 0);
+        swapText(tl, i - 1, i, 0);
+        film(tl, i, 0.7, true);
+      } else {
+        film(tl, 0, 0, true);
       }
-      playFilm(tl, to, 0.7);
     } else {
-      // rewind: the colour drains away, revealing the previous drink where it rested
-      for (let i = from; i > to; i--) {
-        tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 0.9, ease: 'power2.inOut' }, 0)
-          .to(fills[i], { scaleX: 0, duration: 0.6 }, 0)
-          .add(() => setProgress(i, 0), 0.9);
+      const i = played - 1;                   // film to play backwards
+      film(tl, i, 0, false);
+      if (i > 0) {
+        tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, FILM - 0.15);
+        swapText(tl, i, i - 1, FILM - 0.15);
       }
-      setProgress(to, 1);
     }
+    played = to;
+    return true;
+  }
+
+  // Walk step by step to a target (used by the progress bars)
+  function walkTo(target) {
+    if (busy) return;
+    const run = () => (played === target ? finish() : step(Math.sign(target - played), run));
+    run();
   }
 
   /* ---------- Scroll hold / release ---------- */
@@ -221,10 +236,10 @@ export function initHeroFrames({ lenis } = {}) {
   }
   function next() {
     if (busy) return;
-    if (state < LAST) go(state + 1);
+    if (played < STEPS) step(1);
     else release();
   }
-  function prev() { if (!busy) go(state - 1); }
+  function prev() { if (!busy) step(-1); }
 
   const atTop = () => (lenis ? lenis.scroll : scrollY) <= 2;
   if (atTop()) engage();
@@ -238,8 +253,8 @@ export function initHeroFrames({ lenis } = {}) {
   });
 
   dots.forEach((d, i) => d.addEventListener('click', () => {
-    if (!engaged) { lenis ? lenis.scrollTo(0, { duration: 1.2, onComplete: () => { engage(); go(i); } }) : (scrollTo(0, 0), engage(), go(i)); return; }
-    go(i);
+    if (!engaged) { lenis ? lenis.scrollTo(0, { duration: 1.2, onComplete: () => { engage(); walkTo(i + 1); } }) : (scrollTo(0, 0), engage(), walkTo(i + 1)); return; }
+    walkTo(i + 1);
   }));
 
   // Gentle pointer parallax on the film (desktop)
@@ -248,5 +263,5 @@ export function initHeroFrames({ lenis } = {}) {
     const qy = gsap.quickTo(stageFilm, 'y', { duration: 1.2, ease: 'power3.out' });
     addEventListener('pointermove', (e) => { qx((e.clientX / innerWidth - 0.5) * -14); qy((e.clientY / innerHeight - 0.5) * -10); }, { passive: true });
   }
-  return { go };
+  return { step };
 }
