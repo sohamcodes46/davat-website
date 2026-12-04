@@ -1,0 +1,73 @@
+---
+import { categories } from '../data/site.js';
+---
+<section class="cats section" id="categories">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>Our categories</p>
+      <h2 class="h1" data-split>Four ways to <em>refresh</em>.</h2>
+    </div>
+    <div class="cats-grid">
+      {categories.map((c, i) => (
+        <a class={`cat ${c.shade}`} href={c.href} data-transition data-cat style={`--d:${i}`}>
+          <div class="cat-top">
+            <span class="cat-idx">0{i + 1}</span>
+            <span class="cat-go" aria-hidden="true">→</span>
+          </div>
+          <div class="cat-visual" aria-hidden="true">
+            {c.img && <img src={c.img} alt="" loading="lazy" class="cat-pack" />}
+            {c.id === 'carbonated' && <img src="/img/pepyo.webp" alt="" loading="lazy" class="cat-pack cat-pack-2" />}
+            {c.id === 'fruit' && <img src="/img/guava.webp" alt="" loading="lazy" class="cat-pack cat-pack-2" />}
+            {c.id === 'energy' && <span class="cat-can"><b>CHANGER</b></span>}
+            {c.id === 'water' && <span class="cat-water"><b>DAVAT</b></span>}
+          </div>
+          <div class="cat-text">
+            <h3 class="h3">{c.name}</h3>
+            <p class="muted">{c.line}</p>
+            <p class="cat-brands">{c.brands.join(' · ')}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .cat { position: relative; border-radius: var(--radius); padding: 26px; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; isolation: isolate; transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+  .cat:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .cat-top { display: flex; justify-content: space-between; align-items: center; }
+  .cat-idx { font-size: 16px; font-weight: 500; color: var(--stone); }
+  .cat-go { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--green); transition: transform .6s var(--ease), background .4s, color .4s; }
+  .cat:hover .cat-go { background: var(--green); color: #fff; transform: rotate(-45deg); }
+  .cat-visual { position: relative; display: grid; place-items: end center; padding: 10px 0 18px; }
+  .cat-pack { grid-area: 1 / 1; height: 250px; width: auto; filter: drop-shadow(0 22px 20px rgba(31,26,23,.2)); transition: transform .9s var(--ease); }
+  .cat-pack-2 { transform: translate(52%, 8%) rotate(8deg) scale(.86); opacity: 0; }
+  .cat:hover .cat-pack:not(.cat-pack-2) { transform: translate(-22%, -4%) rotate(-7deg); }
+  .cat:hover .cat-pack-2 { opacity: 1; transform: translate(30%, 2%) rotate(7deg) scale(.9); transition: transform .9s var(--ease), opacity .5s; }
+  .cat-can { width: 92px; height: 232px; border-radius: 14px / 10px; position: relative; display: grid; place-items: center; overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(0,20,40,.35), rgba(255,255,255,.0) 22%, rgba(255,255,255,.35) 38%, rgba(255,255,255,0) 52%, rgba(0,20,40,.3)),
+      repeating-linear-gradient(125deg, #1d6f99 0 26px, #39b7e4 26px 52px, #2f4a5e 52px 72px, #63c9ec 72px 96px);
+    box-shadow: 0 22px 30px -16px rgba(31,26,23,.35); transition: transform .9s var(--ease); }
+  .cat-can b { color: #fff; font-weight: 800; font-size: 30px; letter-spacing: -.02em; transform: rotate(-64deg) skewX(-10deg); -webkit-text-stroke: 1.5px #163246; text-shadow: 0 0 0 #163246; }
+  .cat:hover .cat-can { transform: rotate(-8deg) translateY(-8px); }
+  .cat-water { width: 92px; height: 240px; border-radius: 34px 34px 18px 18px; position: relative; display: grid; place-items: center;
+    background: linear-gradient(90deg, rgba(180,210,232,.55), rgba(255,255,255,.95) 35%, rgba(205,226,242,.7) 60%, rgba(160,195,222,.6));
+    box-shadow: inset 0 0 0 1px rgba(110,150,180,.35), 0 22px 30px -18px rgba(31,26,23,.3); transition: transform .9s var(--ease); }
+  .cat-water::before { content: ""; position: absolute; top: -26px; width: 36px; height: 30px; border-radius: 6px 6px 2px 2px; background: #1f6fb0; }
+  .cat-water b { background: #fff; color: var(--red); padding: 4px 10px; border-radius: 6px; font-size: 18px; font-weight: 800; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
+  .cat:hover .cat-water { transform: translateY(-8px) rotate(5deg); }
+  .cat-text { display: grid; gap: 6px; }
+  .cat-brands { font-size: 16px; line-height: 22px; color: var(--ink); opacity: .75; padding-top: 10px; border-top: 1px solid var(--line); margin-top: 8px; }
+  @media (max-width: 1100px) { .cats-grid { grid-template-columns: repeat(2, 1fr); } .cat { min-height: 500px; } }
+  @media (max-width: 620px) {
+    .cats-grid { grid-template-columns: 1fr; }
+    .cat { min-height: 0; grid-template-columns: 1fr 130px; grid-template-rows: auto auto; }
+    .cat-top { grid-column: 1 / -1; }
+    .cat-visual { grid-column: 2; grid-row: 2; padding: 0; }
+    .cat-text { grid-column: 1; grid-row: 2; align-self: end; }
+    .cat-pack { height: 170px; }
+    .cat-can, .cat-water { transform: scale(.72); transform-origin: bottom center; }
+  }
+</style>

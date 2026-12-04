@@ -1,0 +1,71 @@
+<section class="qual section" id="quality">
+  <div class="wrap">
+    <div class="qual-grid">
+      <div class="qual-film g-blush" data-film>
+        <div class="qual-film-inner">
+          <div class="qual-line" aria-hidden="true">
+            <img src="/img/lychee.webp" alt="" loading="lazy" />
+            <img src="/img/loveapple.webp" alt="" loading="lazy" />
+            <img src="/img/mozzy.webp" alt="" loading="lazy" />
+            <img src="/img/limpoo.webp" alt="" loading="lazy" />
+            <img src="/img/pepyo.webp" alt="" loading="lazy" />
+            <img src="/img/guava.webp" alt="" loading="lazy" />
+            <img src="/img/malty.webp" alt="" loading="lazy" />
+            <img src="/img/lychee.webp" alt="" loading="lazy" />
+            <img src="/img/loveapple.webp" alt="" loading="lazy" />
+            <img src="/img/mozzy.webp" alt="" loading="lazy" />
+            <img src="/img/limpoo.webp" alt="" loading="lazy" />
+            <img src="/img/pepyo.webp" alt="" loading="lazy" />
+            <img src="/img/guava.webp" alt="" loading="lazy" />
+            <img src="/img/malty.webp" alt="" loading="lazy" />
+          </div>
+          <div class="qual-belt" aria-hidden="true"></div>
+        </div>
+        <button class="qual-play" aria-label="Play the Davat corporate film (coming soon)">
+          <span class="qual-play-btn"><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M17 10L1 19V1z" fill="currentColor"/></svg></span>
+          <span><strong>The Davat corporate film</strong><br /><span class="muted">Placeholder · client footage to come</span></span>
+        </button>
+      </div>
+
+      <div class="qual-copy">
+        <p class="eyebrow" data-reveal>Quality &amp; craft</p>
+        <h2 class="h1" data-split>Made with <em>care</em>, proven in every bottle.</h2>
+        <ol class="qual-pillars">
+          <li data-reveal>
+            <span class="qual-n">01</span>
+            <div><h3 class="h3">Quality</h3><p class="muted">High standards and regulatory compliance at every stage, with raw materials from trusted suppliers.</p></div>
+          </li>
+          <li data-reveal>
+            <span class="qual-n">02</span>
+            <div><h3 class="h3">Research</h3><p class="muted">New products and flavours shaped by what families enjoy, and by where the market is going.</p></div>
+          </li>
+          <li data-reveal>
+            <span class="qual-n">03</span>
+            <div><h3 class="h3">Modern facilities</h3><p class="muted">Scalable, technology-led production near Rajkot, run by engineers, technicians and quality teams.</p></div>
+          </li>
+        </ol>
+        <a class="link" href="/quality" data-transition data-reveal>Inside our plant <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .qual-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .qual-film { position: relative; border-radius: var(--radius); aspect-ratio: 4 / 4.4; overflow: hidden; }
+  .qual-film-inner { position: absolute; inset: 0; display: grid; align-content: end; padding-bottom: 26%; }
+  .qual-line { display: flex; gap: 34px; align-items: end; width: max-content; padding-left: 20px; will-change: transform; }
+  .qual-line img { height: 220px; width: auto; filter: drop-shadow(0 16px 14px rgba(31,26,23,.18)); }
+  .qual-belt { height: 16px; margin-top: -2px; background: repeating-linear-gradient(90deg, #cdbfb2 0 28px, #bfb0a2 28px 30px); box-shadow: 0 8px 0 #a89889; }
+  .qual-play { position: absolute; left: 22px; bottom: 22px; right: 22px; display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border-radius: 18px; background: rgba(255,255,255,.75); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-align: left; font-size: 16px; line-height: 22px; transition: background .4s; }
+  .qual-play:hover { background: #fff; }
+  .qual-play-btn { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; padding-left: 3px; transition: transform .5s var(--ease); }
+  .qual-play:hover .qual-play-btn { transform: scale(1.08); }
+  .qual-copy { display: grid; gap: 28px; justify-items: start; }
+  .qual-pillars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; width: 100%; }
+  .qual-pillars li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 22px 0; border-top: 1px solid var(--line); }
+  .qual-pillars li:last-child { border-bottom: 1px solid var(--line); }
+  .qual-pillars p { margin-top: 6px; }
+  .qual-n { font-family: var(--font-serif); font-style: italic; color: var(--green); font-size: 20px; padding-top: 2px; }
+  @media (max-width: 900px) { .qual-grid { grid-template-columns: 1fr; } .qual-line img { height: 170px; } }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Still pouring — Davat Beverages">
+  <section class="nf g-blush">
+    <div class="wrap nf-in">
+      <img src="/img/mozzy.webp" alt="" class="nf-pack" />
+      <div class="nf-copy">
+        <p class="eyebrow">This page is still pouring</p>
+        <h1 class="display">Almost <em>ready</em>.</h1>
+        <p class="lead muted">We’re building this part of the new Davat website. In the meantime, the homepage has everything you need.</p>
+        <a class="btn" href="/" data-transition>Back to home <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100svh; display: grid; align-items: center; padding: 120px 0 80px; }
+  .nf-in { display: grid; grid-template-columns: auto 1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .nf-pack { height: min(60vh, 520px); width: auto; transform: rotate(-8deg); filter: drop-shadow(0 30px 30px rgba(31,26,23,.2)); animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: rotate(-4deg) translateY(-14px); } }
+  .nf-copy { display: grid; gap: 24px; justify-items: start; max-width: 560px; }
+  @media (max-width: 760px) { .nf-in { grid-template-columns: 1fr; } .nf-pack { height: 280px; } }
+</style>

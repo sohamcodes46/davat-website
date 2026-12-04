@@ -1,0 +1,41 @@
+<section class="partner" id="partner">
+  <div class="wrap">
+    <div class="partner-card g-sage" data-partner>
+      <div class="partner-copy">
+        <p class="eyebrow" data-reveal>Partner with us</p>
+        <h2 class="h1" data-split>Grow <em>with</em> Davat.</h2>
+        <p class="lead" data-reveal>A trusted range, steady supply and a team that answers. Tell us how you’d like to work together, and the right person will call you back.</p>
+      </div>
+      <ul class="partner-types">
+        {[
+          ['Distributors', 'Bring Davat to your city and region.'],
+          ['Export partners', 'Take our range to new markets.'],
+          ['Modern trade', 'Stock Davat in your stores and chains.'],
+          ['Institutions', 'Supply for canteens, hotels and events.'],
+        ].map(([t, d]) => (
+          <li data-reveal>
+            <a href="/partner" data-transition>
+              <span class="h3">{t}</span>
+              <span class="muted">{d}</span>
+              <span class="partner-go" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .partner { padding: 0 0 clamp(88px, 11vw, 160px); background: #fff; }
+  .partner-card { border-radius: calc(var(--radius) * 1.5); padding: clamp(32px, 5vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; overflow: hidden; }
+  .partner-copy { display: grid; gap: 22px; }
+  .partner-types { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .partner-types a { position: relative; display: grid; gap: 6px; padding: 22px 22px 54px; border-radius: 18px; background: rgba(255,255,255,.7); min-height: 160px; transition: background .4s, transform .6s var(--ease); }
+  .partner-types a:hover { background: #fff; transform: translateY(-4px); }
+  .partner-types .muted { font-size: 16px; line-height: 22px; }
+  .partner-go { position: absolute; left: 22px; bottom: 18px; color: var(--green); transition: transform .5s var(--ease); }
+  .partner-types a:hover .partner-go { transform: translateX(6px); }
+  @media (max-width: 900px) { .partner-card { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .partner-types { grid-template-columns: 1fr; } .partner-types a { min-height: 0; } }
+</style>

@@ -1,0 +1,78 @@
+---
+import india from '@svg-maps/india';
+// States served today (davatbeverages.com): Gujarat, Maharashtra, Madhya Pradesh, Rajasthan.
+const served = { gj: 'Gujarat', mh: 'Maharashtra', mp: 'Madhya Pradesh', rj: 'Rajasthan' };
+const order = ['gj', 'rj', 'mp', 'mh'];
+// Approximate points in the map's 612 × 696 viewBox
+const rajkot = [56, 357];
+const hubs = { gj: [92, 346], rj: [118, 258], mp: [212, 318], mh: [178, 432] };
+---
+<section class="reach section" id="reach">
+  <div class="wrap reach-grid">
+    <div class="reach-copy">
+      <p class="eyebrow" data-reveal>Our reach</p>
+      <h2 class="h1" data-split>Poured across <em>western India</em>, and growing.</h2>
+      <p class="lead muted" data-reveal>From Rajkot, Davat reaches families, retailers and distributors in four states, with new markets on the way.</p>
+      <ul class="reach-list">
+        {order.map((id, i) => (
+          <li data-reveal><span class="reach-dot"></span><span>{served[id]}</span><span class="reach-i">0{i + 1}</span></li>
+        ))}
+      </ul>
+      <a class="btn" href="/partner" data-transition data-reveal>Become a distributor <span class="arr">→</span></a>
+    </div>
+
+    <div class="reach-map" data-map>
+      <svg viewBox={india.viewBox} role="img" aria-labelledby="map-title">
+        <title id="map-title">Map of India highlighting Gujarat, Rajasthan, Madhya Pradesh and Maharashtra</title>
+        <g class="map-states">
+          {india.locations.map((l) => (
+            <path d={l.path} class={served[l.id] ? 'st on' : 'st'} data-state={served[l.id] ? l.id : null}>
+              <title>{l.name}</title>
+            </path>
+          ))}
+        </g>
+        <g class="map-routes" fill="none">
+          {order.slice(1).map((id) => {
+            const [x2, y2] = hubs[id];
+            const mx = (rajkot[0] + x2) / 2, my = Math.min(rajkot[1], y2) - 40;
+            return <path class="route" pathLength="1" d={`M${rajkot[0]} ${rajkot[1]} Q${mx} ${my} ${x2} ${y2}`} />;
+          })}
+        </g>
+        <g class="map-pins">
+          {order.slice(1).map((id) => <circle class="pin" cx={hubs[id][0]} cy={hubs[id][1]} r="0" />)}
+          <circle class="hq-pulse" cx={rajkot[0]} cy={rajkot[1]} r="8" />
+          <circle class="hq" cx={rajkot[0]} cy={rajkot[1]} r="7" />
+        </g>
+      </svg>
+      <div class="reach-tag" style={`left:${(rajkot[0] / 612) * 100}%; top:${(rajkot[1] / 696) * 100}%`}>
+        <strong>Rajkot</strong><span>Home of Davat</span>
+      </div>
+      <p class="reach-credit">Map: @svg-maps/india (CC BY 4.0). For illustration only.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .reach { background: #fff; }
+  .reach-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .reach-copy { display: grid; gap: 26px; justify-items: start; }
+  .reach-list { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 420px; }
+  .reach-list li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 20px; }
+  .reach-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+  .reach-i { color: var(--stone); font-size: 16px; }
+  .reach-map { position: relative; }
+  .reach-map svg { width: 100%; height: auto; overflow: visible; }
+  .st { fill: #EFE8DE; stroke: #fff; stroke-width: .8; transition: fill .6s var(--ease); }
+  .st.on { fill: #EFE8DE; }
+  .st.on.lit { fill: var(--green); }
+  .st.on.lit:hover { fill: #1b6e42; }
+  .route { stroke: var(--red); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .pin { fill: #fff; stroke: var(--red); stroke-width: 2.5; }
+  .hq { fill: var(--red); stroke: #fff; stroke-width: 2.5; }
+  .hq-pulse { fill: var(--red); opacity: .35; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--ease) infinite; }
+  @keyframes pulse { from { transform: scale(1); opacity: .45; } to { transform: scale(4.2); opacity: 0; } }
+  .reach-tag { position: absolute; transform: translate(-108%, -50%); background: #fff; padding: 8px 14px; border-radius: 12px; box-shadow: var(--shadow); display: grid; font-size: 16px; line-height: 20px; white-space: nowrap; }
+  .reach-tag span { color: var(--stone); font-size: 14px; }
+  .reach-credit { position: absolute; right: 0; bottom: -28px; font-size: 12px; color: var(--stone); }
+  @media (max-width: 900px) { .reach-grid { grid-template-columns: 1fr; } .reach-map { max-width: 560px; margin: 0 auto; width: 100%; } .reach-tag { transform: translate(-30%, -150%); } }
+</style>

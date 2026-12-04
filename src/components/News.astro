@@ -1,0 +1,34 @@
+---
+import { news } from '../data/site.js';
+---
+<section class="news section" id="news">
+  <div class="wrap">
+    <div class="news-head">
+      <div class="section-head" style="margin-bottom:0">
+        <p class="eyebrow" data-reveal>Newsroom</p>
+        <h2 class="h1" data-split>Latest from <em>Davat</em>.</h2>
+      </div>
+      <a class="link" href="/news" data-transition data-reveal>All stories <span class="arr">→</span></a>
+    </div>
+    <div class="news-grid">
+      {news.map((n, i) => (
+        <a class="story-card g-sage" href={n.href} data-transition data-reveal>
+          <span class="eyebrow">{n.tag}</span>
+          <h3 class="h3">{n.title}</h3>
+          <p class="muted">{n.text}</p>
+          <span class="link">Read story <span class="arr">→</span></span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .news-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(40px, 5vw, 64px); flex-wrap: wrap; }
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .story-card { border-radius: var(--radius); padding: 30px; min-height: 340px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
+  .story-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .story-card .h3 { max-width: 16ch; }
+  .story-card .link { justify-self: start; }
+  @media (max-width: 900px) { .news-grid { grid-template-columns: 1fr; } .story-card { min-height: 260px; } }
+</style>

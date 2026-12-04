@@ -1,0 +1,71 @@
+---
+import { contact, nav } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="ftr g-blush">
+  <div class="wrap">
+    <div class="ftr-sign">
+      <p class="display" data-split>Made for the moments <em>we share</em>.</p>
+      <img src="/img/davat-logo.webp" alt="Davat Soft Drinks" width="361" height="228" class="ftr-logo" loading="lazy" />
+    </div>
+
+    <div class="ftr-grid">
+      <div>
+        <p class="eyebrow">Explore</p>
+        <ul>{nav.map((n) => <li><a href={n.href} data-transition>{n.label}</a></li>)}</ul>
+      </div>
+      <div>
+        <p class="eyebrow">Work with us</p>
+        <ul>
+          <li><a href="/partner" data-transition>Become a distributor</a></li>
+          <li><a href="/partner" data-transition>Export enquiries</a></li>
+          <li><a href="/partner" data-transition>Modern trade</a></li>
+          <li><a href="/careers" data-transition>Careers</a></li>
+          <li><a href="/contact" data-transition>Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow">Customer care</p>
+        <ul>
+          <li><a href={contact.careHref}>{contact.care}</a></li>
+          <li><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li class="muted">{contact.hours}</li>
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow">Corporate office</p>
+        <p class="ftr-addr">{contact.corporate}</p>
+        <p class="eyebrow" style="margin-top:18px">Registered office</p>
+        <p class="ftr-addr">{contact.registered}</p>
+      </div>
+    </div>
+
+    <div class="ftr-legal">
+      <p>© {year} Davat Beverages Limited · CIN {contact.cin} · FSSAI Lic. {contact.fssai}</p>
+      <ul>
+        <li><a href="/privacy" data-transition>Privacy</a></li>
+        <li><a href="/terms" data-transition>Terms</a></li>
+        <li><a href="/cookies" data-transition>Cookie policy</a></li>
+        <li><button data-cookie-open>Cookie settings</button></li>
+        <li><a href="/investors" data-transition>Grievance redressal</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { padding: clamp(88px, 10vw, 140px) 0 32px; }
+  .ftr-sign { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding-bottom: clamp(48px, 6vw, 88px); border-bottom: 1px solid var(--line); }
+  .ftr-sign .display { max-width: 12ch; }
+  .ftr-logo { width: 150px; height: auto; flex: none; }
+  .ftr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 32px; padding: 48px 0; }
+  .ftr-grid ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+  .ftr-grid a { transition: color .3s; }
+  .ftr-grid a:hover { color: var(--green); }
+  .ftr-addr { margin-top: 10px; font-size: 16px; line-height: 24px; }
+  .ftr-legal { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); font-size: 16px; color: var(--stone); }
+  .ftr-legal ul { list-style: none; display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; }
+  .ftr-legal a:hover, .ftr-legal button:hover { color: var(--ink); }
+  @media (max-width: 900px) { .ftr-grid { grid-template-columns: 1fr 1fr; } .ftr-sign { flex-direction: column; align-items: start; } }
+  @media (max-width: 520px) { .ftr-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,41 @@
+<section class="story section" id="story">
+  <div class="wrap story-grid">
+    <div class="story-head">
+      <p class="eyebrow" data-reveal><span lang="hi">छोटी छोटी खुशियाँ</span> · Small joys</p>
+      <h2 class="h1" data-split>Small joys, <em>crafted</em> in Rajkot.</h2>
+    </div>
+    <div class="story-body">
+      <p class="lead" data-reveal>
+        Davat is made for the moments families share: the dinner table, the festival season, the long summer afternoon.
+        From our plant near Rajkot, we pour traditional favourites and contemporary flavours for homes across
+        Gujarat, Maharashtra, Madhya Pradesh and Rajasthan.
+      </p>
+      <p class="quote story-quote" data-reveal>“Made with care in every bottle.”</p>
+      <div class="story-values" data-reveal>
+        <span>Warm</span><span>Honest</span><span>Familiar</span>
+      </div>
+      <a class="link" href="/about" data-transition data-reveal>Our story <span class="arr">→</span></a>
+    </div>
+  </div>
+  <div class="story-marquee" aria-hidden="true">
+    <div class="story-track" data-marquee>
+      <span>Love Apple</span><i>✦</i><span>Mozzy</span><i>✦</i><span>Pepyo</span><i>✦</i><span>Lychee</span><i>✦</i><span>Guava</span><i>✦</i><span>Limpoo</span><i>✦</i><span>Malty</span><i>✦</i><span>Changer</span><i>✦</i><span>Powermode</span><i>✦</i><span>Oxx</span><i>✦</i>
+      <span>Love Apple</span><i>✦</i><span>Mozzy</span><i>✦</i><span>Pepyo</span><i>✦</i><span>Lychee</span><i>✦</i><span>Guava</span><i>✦</i><span>Limpoo</span><i>✦</i><span>Malty</span><i>✦</i><span>Changer</span><i>✦</i><span>Powermode</span><i>✦</i><span>Oxx</span><i>✦</i>
+    </div>
+  </div>
+</section>
+
+<style>
+  .story { background: var(--cream); }
+  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 7vw, 120px); align-items: start; }
+  .story-head { display: grid; gap: 22px; position: sticky; top: 120px; }
+  .story-body { display: grid; gap: 32px; justify-items: start; padding-top: 8px; }
+  .story-quote { color: var(--green); }
+  .story-values { display: flex; gap: 10px; flex-wrap: wrap; }
+  .story-values span { padding: 6px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 500; }
+  .story-marquee { margin-top: clamp(80px, 10vw, 140px); overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; }
+  .story-track { display: flex; gap: 36px; width: max-content; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .story-track i { font-style: normal; color: var(--red); font-size: .4em; align-self: center; }
+  .story-track span:nth-of-type(even) { font-family: var(--font-serif); font-style: italic; color: var(--green); }
+  @media (max-width: 860px) { .story-grid { grid-template-columns: 1fr; } .story-head { position: static; } }
+</style>

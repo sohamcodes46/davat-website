@@ -1,0 +1,94 @@
+---
+import { contact } from '../data/site.js';
+---
+<!-- Page transition / first-load pour -->
+<div class="pt" data-pt aria-hidden="true">
+  <div class="pt-fill"></div>
+  <img src="/img/davat-logo.webp" alt="" class="pt-logo" />
+</div>
+
+<!-- DPDP cookie notice -->
+<div class="ck" data-cookie role="dialog" aria-modal="false" aria-labelledby="ck-title" hidden>
+  <div class="ck-main">
+    <p id="ck-title" class="label">Your privacy, your choice</p>
+    <p class="ck-text">We use essential cookies to run this site and, with your consent, analytics to improve it. Change this any time. <a href="/cookies" class="ck-link">Cookie policy</a></p>
+    <div class="ck-prefs" data-cookie-prefs hidden>
+      <label class="ck-row"><span><strong>Essential</strong><br /><span class="muted">Needed for the site to work.</span></span><input type="checkbox" checked disabled /></label>
+      <label class="ck-row"><span><strong>Analytics</strong><br /><span class="muted">Helps us improve the site.</span></span><input type="checkbox" data-ck-analytics /></label>
+    </div>
+  </div>
+  <div class="ck-actions">
+    <button class="btn" data-ck="all">Accept all</button>
+    <button class="btn ghost" data-ck="essential">Essential only</button>
+    <button class="ck-more" data-ck="prefs">Preferences</button>
+  </div>
+</div>
+
+<!-- Small static help assistant -->
+<div class="chat" data-chat>
+  <button class="chat-fab" data-chat-toggle aria-expanded="false" aria-controls="chat-panel">
+    <span class="chat-fab-dot" aria-hidden="true"></span>
+    <span>Need help?</span>
+  </button>
+  <div class="chat-panel" id="chat-panel" data-chat-panel hidden>
+    <div class="chat-head">
+      <img src="/img/davat-logo.webp" alt="" width="52" />
+      <div><p class="label">Davat Help</p><p class="muted chat-sub">Usually replies with quick links</p></div>
+      <button class="chat-x" data-chat-toggle aria-label="Close help">×</button>
+    </div>
+    <div class="chat-log" data-chat-log aria-live="polite">
+      <p class="msg bot">Namaste! How can we help you today?</p>
+    </div>
+    <div class="chat-opts" data-chat-opts>
+      <button data-q="distributor">Become a distributor</button>
+      <button data-q="export">Export enquiry</button>
+      <button data-q="buy">Where can I buy Davat?</button>
+      <button data-q="care">Talk to customer care</button>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ contact }} is:inline>
+  window.__DAVAT_CONTACT__ = contact;
+</script>
+
+<style>
+  .pt { position: fixed; inset: 0; z-index: 200; pointer-events: none; display: grid; place-items: center; }
+  .pt-fill { position: absolute; inset: 0; background: var(--cream); transform-origin: bottom; }
+  .pt-logo { position: relative; width: 140px; height: auto; }
+  .pt.done { visibility: hidden; }
+
+  .ck { position: fixed; left: 20px; right: 20px; bottom: 20px; z-index: 90; max-width: 980px; margin: 0 auto; background: #fff; border-radius: 20px; box-shadow: 0 30px 80px -20px rgba(31,26,23,.35); padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 18px 28px; align-items: center; }
+  .ck[hidden] { display: none; }
+  .ck-text { font-size: 16px; line-height: 24px; color: #4a4340; margin-top: 4px; }
+  .ck-link { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+  .ck-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .ck-actions .btn { height: 46px; padding: 0 20px; }
+  .ck-more { font-size: 16px; font-weight: 500; color: var(--green); padding: 0 8px; text-decoration: underline; text-underline-offset: 3px; }
+  .ck-prefs { display: grid; gap: 8px; margin-top: 14px; }
+  .ck-prefs[hidden] { display: none; }
+  .ck-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 14px; border-radius: 12px; background: var(--cream); font-size: 16px; line-height: 22px; }
+  .ck-row input { width: 20px; height: 20px; accent-color: var(--green); }
+  @media (max-width: 760px) { .ck { grid-template-columns: 1fr; left: 12px; right: 12px; bottom: 12px; padding: 16px 18px; gap: 12px; } .ck-actions .btn { height: 42px; padding: 0 16px; } }
+
+  .chat { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: grid; justify-items: end; gap: 12px; }
+  .chat-fab { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px 0 18px; border-radius: 999px; background: #fff; box-shadow: 0 18px 40px -16px rgba(31,26,23,.4); font-size: 16px; font-weight: 500; transition: transform .5s var(--ease); }
+  .chat-fab:hover { transform: translateY(-3px); }
+  .chat-fab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px var(--sage); }
+  .chat-panel { width: min(360px, calc(100vw - 40px)); background: #fff; border-radius: 22px; box-shadow: 0 30px 80px -20px rgba(31,26,23,.4); overflow: hidden; order: -1; transform-origin: bottom right; }
+  .chat-panel[hidden] { display: none; }
+  .chat-head { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 16px 18px; background: linear-gradient(160deg, #fff, var(--sage)); }
+  .chat-sub { font-size: 14px; line-height: 18px; }
+  .chat-x { font-size: 28px; line-height: 1; width: 36px; height: 36px; border-radius: 50%; }
+  .chat-x:hover { background: rgba(255,255,255,.7); }
+  .chat-log { padding: 16px 18px; display: grid; gap: 10px; max-height: 300px; overflow-y: auto; }
+  .msg { padding: 10px 14px; border-radius: 16px; font-size: 16px; line-height: 23px; max-width: 88%; }
+  .msg.bot { background: var(--cream); border-bottom-left-radius: 4px; }
+  .msg.me { background: var(--green); color: #fff; justify-self: end; border-bottom-right-radius: 4px; }
+  .msg a { color: var(--green); text-decoration: underline; }
+  .chat-opts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 18px; }
+  .chat-opts button { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; transition: background .3s, color .3s; }
+  .chat-opts button:hover { background: var(--green); color: #fff; box-shadow: none; }
+  .cookie-open .chat { bottom: 140px; }
+  @media (max-width: 760px) { .cookie-open .chat { display: none; } .chat-fab span:last-child { display: none; } .chat-fab { padding: 0; width: 52px; justify-content: center; } }
+</style>

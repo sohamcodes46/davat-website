@@ -1,0 +1,42 @@
+---
+import { numbers } from '../data/site.js';
+---
+<section class="nums section g-sage" id="numbers">
+  <div class="wrap">
+    <div class="nums-head">
+      <h2 class="h1" data-split>A family name, <em>at scale</em>.</h2>
+      <p class="muted" data-reveal>Figures marked <span class="verify">to verify</span> will be confirmed by Davat before launch.</p>
+    </div>
+    <div class="nums-grid">
+      {numbers.map((n) => (
+        <div class="num" data-reveal>
+          <p class="num-val">
+            {n.prefix && <span class="num-pre">{n.prefix}</span>}
+            <span data-count={n.value} data-plain={n.plain ? '1' : null}>0</span>{n.suffix}
+            {n.verify && <span class="verify">to verify</span>}
+          </p>
+          <p class="num-label">{n.label}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .nums-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; margin-bottom: clamp(48px, 6vw, 88px); }
+  .nums-head p { max-width: 360px; font-size: 16px; line-height: 24px; }
+  .nums-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+  .num { padding: 32px 28px 0 0; display: grid; gap: 10px; border-right: 1px solid var(--line); }
+  .num + .num { padding-left: 28px; }
+  .num:last-child { border-right: 0; }
+  .num-val { font-size: clamp(56px, 6.6vw, 104px); line-height: 1; letter-spacing: -0.04em; font-weight: 300; color: var(--green); font-variant-numeric: tabular-nums; }
+  .num-pre { font-family: var(--font-serif); font-style: italic; font-size: .34em; letter-spacing: 0; color: var(--ink); vertical-align: .9em; margin-right: 6px; }
+  .num-val .verify { vertical-align: 2.6em; }
+  .num-label { font-size: 16px; line-height: 24px; color: var(--ink); max-width: 200px; }
+  @media (max-width: 900px) {
+    .nums-grid { grid-template-columns: 1fr 1fr; }
+    .num { padding: 28px 16px 28px 0; border-bottom: 1px solid var(--line); }
+    .num + .num { padding-left: 0; }
+    .num:nth-child(2n) { border-right: 0; padding-left: 16px; }
+  }
+</style>
