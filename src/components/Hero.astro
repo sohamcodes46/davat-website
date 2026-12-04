@@ -133,10 +133,11 @@ import { heroPacks } from '../data/site.js';
   .hc-note { margin-top: 10px; font-size: 16px; line-height: 24px; color: #5b524c; }
   .hc-tags { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   .hc-tags li { font-size: 14px; line-height: 1; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.8); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent); color: var(--ink); }
-  .hc-cta { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 6px 0 20px; border-radius: 999px; background: var(--green); color: #fff; font-weight: 500; font-size: 16px; transition: background .4s; }
-  .hc-cta:hover { background: var(--green-700); }
-  .hc-cta-arr { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--green); display: grid; place-items: center; transition: transform .5s var(--ease); }
-  .hc-cta:hover .hc-cta-arr { transform: rotate(-45deg); }
+  .hc-cta { margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding-bottom: 4px; color: var(--green); font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat; transition: background-size .5s var(--ease); }
+  .hc-cta:hover { background-size: 30% 1.5px; }
+  .hc-cta-arr { display: grid; place-items: center; transition: transform .5s var(--ease); }
+  .hc-cta:hover .hc-cta-arr { transform: translateX(5px); }
 
   .hero-foot { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 4; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
   .hero-now { display: grid; gap: 2px; }
@@ -167,9 +168,8 @@ import { heroPacks } from '../data/site.js';
     .hc-ring img { height: 40px; }
     .hc-cat { grid-area: cat; margin: 0; font-size: 12px; letter-spacing: .14em; align-self: end; }
     .hc-line { grid-area: line; margin: 0; font-size: 17px; line-height: 1.3; align-self: start; }
-    .hc-cta { grid-area: cta; margin: 0; width: 46px; height: 46px; padding: 0; justify-content: center; }
+    .hc-cta { grid-area: cta; margin: 0; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; background: none; box-shadow: inset 0 0 0 1px rgba(18,85,49,.35); }
     .hc-cta > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .hc-cta-arr { width: 46px; height: 46px; background: transparent; color: #fff; }
     .hero-ghost { opacity: .1; }
     .hero-ghost { transform: none; font-size: 34vw; }
     .hero-ghosts { padding-bottom: 24vh; }

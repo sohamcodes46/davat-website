@@ -224,7 +224,7 @@ if (finePointer && !reduced) {
     el.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
   // Magnetic buttons
-  document.querySelectorAll('.btn, .hc-cta, .ftr-top').forEach((b) => {
+  document.querySelectorAll('.btn, .ftr-top').forEach((b) => {
     const qx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' });
     const qy = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
     b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.22); qy((e.clientY - r.top - r.height / 2) * 0.3); });
