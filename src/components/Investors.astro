@@ -1,7 +1,8 @@
 ---
 import { investorLinks, contact } from '../data/site.js';
 ---
-<section class="inv" id="investors">
+<section class="inv" id="investors" data-glow>
+  <span class="inv-glow" aria-hidden="true"></span>
   <div class="wrap inv-grid">
     <div class="inv-copy">
       <p class="eyebrow" data-reveal>Investor relations</p>
@@ -22,6 +23,7 @@ import { investorLinks, contact } from '../data/site.js';
   .inv { background: var(--green); color: #fff; padding: clamp(88px, 11vw, 150px) 0; position: relative; overflow: hidden; }
   .inv::before { content: ""; position: absolute; inset: auto -20% -60% 30%; height: 120%; background: radial-gradient(closest-side, rgba(220,233,224,.18), transparent); pointer-events: none; }
   .inv em { color: var(--sage); }
+  .inv-glow { position: absolute; left: var(--gx, 70%); top: var(--gy, 60%); width: 520px; height: 520px; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(220,233,224,.22), transparent); pointer-events: none; transition: left .6s var(--ease), top .6s var(--ease); }
   .inv .eyebrow { color: rgba(255,255,255,.65); }
   .inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; position: relative; }
   .inv-copy { display: grid; gap: 24px; justify-items: start; }

@@ -153,12 +153,112 @@ document.querySelectorAll('[data-count]').forEach((el) => {
   });
 });
 
-/* ---------- Marquee (speeds up with scroll) ---------- */
+/* ---------- Marquee: speeds up with scroll, slows and previews the drink on hover ---------- */
 const track = document.querySelector('[data-marquee]');
+const mq = document.querySelector('[data-mq]');
 if (track && !reduced) {
   const loop = gsap.to(track, { xPercent: -50, duration: 40, ease: 'none', repeat: -1 });
-  lenis?.on('scroll', ({ velocity }) => gsap.to(loop, { timeScale: 1 + Math.min(Math.abs(velocity) / 6, 5) * Math.sign(velocity || 1), duration: 0.3, overwrite: true }));
+  let hovering = false;
+  lenis?.on('scroll', ({ velocity }) => { if (!hovering) gsap.to(loop, { timeScale: 1 + Math.min(Math.abs(velocity) / 6, 5) * Math.sign(velocity || 1), duration: 0.3, overwrite: true }); });
+
+  const pv = mq.querySelector('[data-mq-preview]');
+  const pvImg = pv.querySelector('img');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) {
+    const qx = gsap.quickTo(pv, 'x', { duration: 0.5, ease: 'power3.out' });
+    const qy = gsap.quickTo(pv, 'y', { duration: 0.5, ease: 'power3.out' });
+    let tilt = 0, lastX = 0;
+    mq.addEventListener('pointermove', (e) => {
+      qx(e.clientX); qy(e.clientY - 40);
+      tilt = gsap.utils.clamp(-14, 14, (e.clientX - lastX) * 0.9); lastX = e.clientX;
+      gsap.to(pv, { rotation: tilt, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+    });
+    let current = null;
+    mq.addEventListener('pointerover', (e) => {
+      const n = e.target.closest('.mq-name'); if (!n || n === current) return;
+      current?.classList.remove('on'); current = n; n.classList.add('on');
+      hovering = true; mq.classList.add('is-hover');
+      gsap.to(loop, { timeScale: 0.12, duration: 0.6, overwrite: true });
+      pvImg.src = n.dataset.mqImg;
+      pv.style.setProperty('--mq-shade', n.dataset.mqShade);
+      gsap.fromTo(pvImg, { yPercent: 30, scale: 0.7, rotation: -18 }, { yPercent: 0, scale: 1, rotation: 0, duration: 0.7, ease: 'back.out(1.8)' });
+      gsap.to(pv, { scale: 1, xPercent: -50, yPercent: -50, duration: 0.5, ease: 'back.out(1.6)' });
+    });
+    mq.addEventListener('pointerleave', () => {
+      current?.classList.remove('on'); current = null; hovering = false; mq.classList.remove('is-hover');
+      gsap.to(pv, { scale: 0, duration: 0.35, ease: 'power2.in' });
+      gsap.to(loop, { timeScale: 1, duration: 0.8, overwrite: true });
+    });
+    // Preload preview images
+    mq.querySelectorAll('.mq-name').forEach((n) => { const i = new Image(); i.src = n.dataset.mqImg; });
+  }
 }
+
+/* ---------- Story: packs fan out as the card scrolls in ---------- */
+const fan = document.querySelector('[data-story-visual]');
+if (fan && !reduced) {
+  gsap.timeline({ scrollTrigger: { trigger: fan, start: 'top 85%', end: 'center 45%', scrub: 0.8 } })
+    .fromTo(fan.querySelector('.fan-l'), { rotation: 0, xPercent: 0 }, { rotation: -14, xPercent: -52, ease: 'none' }, 0)
+    .fromTo(fan.querySelector('.fan-r'), { rotation: 0, xPercent: 0 }, { rotation: 14, xPercent: 52, ease: 'none' }, 0)
+    .fromTo(fan.querySelector('.fan-c'), { yPercent: 18 }, { yPercent: 0, ease: 'none' }, 0)
+    .fromTo(fan.querySelector('.story-sun'), { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, ease: 'none' }, 0);
+  fan.addEventListener('pointermove', (e) => {
+    const r = fan.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    gsap.to(fan.querySelector('.story-fan'), { x: x * 18, y: y * 10, duration: 0.8, ease: 'power3.out' });
+  });
+}
+
+/* ---------- Small touches ---------- */
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+if (finePointer && !reduced) {
+  // 3D tilt + light on cards
+  document.querySelectorAll('[data-tilt]').forEach((el) => {
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+    gsap.set(el, { transformPerspective: 900 });
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      ry((x - 0.5) * 10); rx((0.5 - y) * 8);
+      el.style.setProperty('--mx', `${x * 100}%`); el.style.setProperty('--my', `${y * 100}%`);
+    });
+    el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+  // Magnetic buttons
+  document.querySelectorAll('.btn, .hc-cta, .ftr-top').forEach((b) => {
+    const qx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' });
+    const qy = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.22); qy((e.clientY - r.top - r.height / 2) * 0.3); });
+    b.addEventListener('pointerleave', () => { qx(0); qy(0); });
+  });
+  // Investors: soft light follows the cursor
+  const glow = document.querySelector('[data-glow]');
+  glow?.addEventListener('pointermove', (e) => { const r = glow.getBoundingClientRect(); glow.style.setProperty('--gx', `${e.clientX - r.left}px`); glow.style.setProperty('--gy', `${e.clientY - r.top}px`); });
+}
+// Partner cards: sage fills in from wherever the pointer enters
+document.querySelectorAll('[data-fill]').forEach((a) => a.addEventListener('pointerenter', (e) => {
+  const r = a.getBoundingClientRect();
+  a.style.setProperty('--fx', `${e.clientX - r.left}px`); a.style.setProperty('--fy', `${e.clientY - r.top}px`);
+}));
+// Footer sign-off: letters lift on hover
+document.querySelectorAll('[data-wave]').forEach((el) => {
+  const wrap = (node) => {
+    [...node.childNodes].forEach((c) => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach((word) => {
+          if (!word) return;
+          if (/^\s+$/.test(word)) { frag.append(' '); return; }
+          const w = document.createElement('span'); w.style.cssText = 'display:inline-block;white-space:nowrap';
+          [...word].forEach((ch) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; w.append(s); });
+          frag.append(w);
+        });
+        c.replaceWith(frag);
+      } else wrap(c);
+    });
+  };
+  wrap(el);
+});
+document.querySelector('[data-top]')?.addEventListener('click', () => (lenis ? lenis.scrollTo(0, { duration: 2 }) : scrollTo({ top: 0, behavior: 'smooth' })));
 
 /* ---------- Bottling line in the quality film ---------- */
 const line = document.querySelector('.qual-line');
@@ -181,6 +281,25 @@ if (map) {
     }
   };
   ScrollTrigger.create({ trigger: map, start: 'top 75%', once: true, onEnter: light });
+
+  const tip = map.querySelector('[data-map-tip]');
+  const names = { gj: 'Gujarat', rj: 'Rajasthan', mp: 'Madhya Pradesh', mh: 'Maharashtra' };
+  const hot = (id, on) => {
+    map.querySelector(`[data-state="${id}"]`)?.classList.toggle('hot', on);
+    document.querySelector(`[data-reach="${id}"]`)?.classList.toggle('hot', on);
+    if (on) {
+      const st = map.querySelector(`[data-state="${id}"]`).getBoundingClientRect(), m = map.getBoundingClientRect();
+      tip.textContent = `${names[id]} · Davat is here`;
+      tip.style.left = `${st.left - m.left + st.width / 2}px`; tip.style.top = `${st.top - m.top + st.height / 2}px`;
+    }
+    tip.classList.toggle('on', on);
+  };
+  Object.keys(names).forEach((id) => {
+    map.querySelector(`[data-state="${id}"]`)?.addEventListener('pointerenter', () => hot(id, true));
+    map.querySelector(`[data-state="${id}"]`)?.addEventListener('pointerleave', () => hot(id, false));
+    document.querySelector(`[data-reach="${id}"]`)?.addEventListener('pointerenter', () => hot(id, true));
+    document.querySelector(`[data-reach="${id}"]`)?.addEventListener('pointerleave', () => hot(id, false));
+  });
 }
 
 /* ---------- Partner card ---------- */

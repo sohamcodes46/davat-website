@@ -61,6 +61,15 @@
   .qual-play:hover { background: #fff; }
   .qual-play-btn { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--green); color: #fff; padding-left: 3px; transition: transform .5s var(--ease); }
   .qual-play:hover .qual-play-btn { transform: scale(1.08); }
+  .qual-play-btn { position: relative; }
+  .qual-play-btn::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 rgba(18,85,49,.45); animation: ping 2.4s var(--ease) infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 16px rgba(18,85,49,0); } 100% { box-shadow: 0 0 0 0 rgba(18,85,49,0); } }
+  .qual-pillars li { transition: padding .5s var(--ease); position: relative; }
+  .qual-pillars li:hover { padding-left: 10px; }
+  .qual-n { transition: color .4s; position: relative; }
+  .qual-pillars li::before { content: ""; position: absolute; left: -4px; top: 18px; width: 40px; height: 40px; border-radius: 50%; background: var(--sage); transform: scale(0); transition: transform .5s var(--ease); z-index: -1; }
+  .qual-pillars li:hover::before { transform: scale(1); }
+  .qual-pillars { position: relative; z-index: 0; }
   .qual-copy { display: grid; gap: 28px; justify-items: start; }
   .qual-pillars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; width: 100%; }
   .qual-pillars li { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 22px 0; border-top: 1px solid var(--line); }

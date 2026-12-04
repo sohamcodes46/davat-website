@@ -8,9 +8,9 @@ gsap.registerPlugin(Observer);
 // `secs` = how long each film takes to play on screen. Love Apple's clip has much faster
 // motion than the others, so it gets more time to feel the same pace.
 const PACKS = [
-  { id: 'loveapple', bg: '#F6DED8', count: { d: 78, m: 52 }, secs: 3.9 },
-  { id: 'mozzy', bg: '#FCE6C5', count: { d: 94, m: 63 }, secs: 2.9 },
-  { id: 'changer', bg: '#DAE8F6', count: { d: 94, m: 63 }, secs: 3.1 },
+  { id: 'loveapple', bg: '#F6DED8', count: { d: 78, m: 52 }, secs: 3.3 },
+  { id: 'mozzy', bg: '#FCE6C5', count: { d: 94, m: 63 }, secs: 2.8 },
+  { id: 'changer', bg: '#DAE8F6', count: { d: 94, m: 63 }, secs: 2.9 },
 ];
 const pad = (n) => String(n).padStart(3, '0');
 
@@ -115,24 +115,27 @@ export function initHeroFrames({ lenis } = {}) {
   resize();
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
-  /* ---------- Choreography: one gesture = one full film ----------
-     The hero is a single screen. While it is at the top of the page, scrolling is held:
-     each scroll / swipe / arrow key plays the next drink's film from start to end, and
-     nothing else can happen until it finishes. After the last drink, the next scroll
-     releases the page. Scrolling back up to the top re-engages it in reverse. */
+  /* ---------- Choreography ----------
+     The hero shows one drink at a time and plays each product film from start to end.
+     • Autoplay: every 5 s the next drink pours in and its film plays (loops Changer → Love Apple).
+     • Scroll / swipe / arrow keys while the hero is at the top: down = next drink, up = the
+       current film plays backwards and the previous drink returns. After Changer, scrolling
+       down releases the page. While a film plays, input waits — a film never stops halfway. */
   const ghosts = [...root.querySelectorAll('[data-ghost]')].map((el) => el.querySelectorAll('span'));
   const copies = [...root.querySelectorAll('[data-pack-copy]')];
+  const rings = copies.map((c) => c.querySelector('[data-ring]'));
   const nows = [...root.querySelectorAll('[data-now]')];
   const fills = [...root.querySelectorAll('.hero-dot-fill')];
   const dots = [...root.querySelectorAll('[data-dot]')];
   const stageFilm = root.querySelector('.hero-bg');
-  const dur = (i) => packs[i].secs * (mobile ? 0.9 : 1);
-
-  // `played` = how many films have run forward: 0 = Love Apple at its first frame,
-  // 1 = Love Apple played, 2 = Mozzy played, 3 = Changer played. Scrolling down runs the
-  // next film forward; scrolling up runs the current film backwards, then drains its colour.
+  const dur = (i) => packs[i].secs * (mobile ? 0.92 : 1);
+  const SLOT = 5;                       // seconds each drink is on stage during autoplay
   const STEPS = packs.length;
-  let played = 0, busy = true, engaged = false, releasing = false;
+
+  // `played` = films run forward: 0 = Love Apple at its first frame, 1 = Love Apple played,
+  // 2 = Mozzy played, 3 = Changer played.
+  let played = 0, busy = true, engaged = false, releasing = false, heroVisible = true;
+  const current = () => Math.max(played - 1, 0);
   const setProgress = (i, v) => { packs[i].progress = v; draw(packs[i]); };
 
   ghosts.forEach((g) => gsap.set(g, { yPercent: 110, opacity: 0 }));
@@ -140,13 +143,15 @@ export function initHeroFrames({ lenis } = {}) {
   nows.forEach((n, i) => i && gsap.set(n, { opacity: 0 }));
   layers.forEach((l, i) => gsap.set(l, { clipPath: i ? 'circle(0% at 55% 110%)' : 'circle(150% at 55% 110%)' }));
   fills.forEach((f) => gsap.set(f, { scaleX: 0, transformOrigin: 'left' }));
+  rings.forEach((r) => r && gsap.set(r, { strokeDashoffset: 1 }));
 
   const film = (tl, i, at, fwd = true) => tl
     .fromTo(packs[i], { progress: fwd ? 0 : 1 }, { progress: fwd ? 1 : 0, duration: dur(i), ease: 'sine.inOut', onUpdate: () => draw(packs[i]) }, at)
     .fromTo(fills[i], { scaleX: fwd ? 0 : 1 }, { scaleX: fwd ? 1 : 0, duration: dur(i), ease: 'sine.inOut' }, at);
 
   function swapText(tl, from, to, at) {
-    const fwd = to > from;
+    if (from === to) return;
+    const fwd = to > from || (from === STEPS - 1 && to === 0);
     tl.to(ghosts[from], { yPercent: fwd ? -110 : 110, opacity: 0, duration: 0.55, stagger: 0.03, ease: 'power2.in' }, at)
       .fromTo(ghosts[to], { yPercent: fwd ? 110 : -110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, at + 0.55)
       .to(copies[from], { autoAlpha: 0, y: fwd ? -24 : 24, duration: 0.4 }, at)
@@ -155,37 +160,58 @@ export function initHeroFrames({ lenis } = {}) {
       .to(nows[to], { opacity: 1, duration: 0.4 }, at + 0.6);
   }
 
-  function finish() {
-    // short cool-down so trackpad momentum can't trigger the next film by itself
-    gsap.delayedCall(0.35, () => { busy = false; });
+  /* ---------- Autoplay timer (also drives the ring on the card) ---------- */
+  let timer = null, ringTween = null;
+  function schedule(delay = SLOT) {
+    timer?.kill(); ringTween?.kill();
+    const r = rings[current()];
+    if (r) ringTween = gsap.fromTo(r, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: delay, ease: 'none' });
+    timer = gsap.delayedCall(delay, auto);
+  }
+  function pauseAuto() { timer?.pause(); ringTween?.pause(); }
+  function resumeAuto() { if (timer && !busy) { timer.resume(); ringTween?.resume(); } }
+  function auto() {
+    if (!heroVisible || document.hidden) { schedule(1.5); return; }
+    if (busy) { schedule(1); return; }
+    if (played < STEPS) step(1);
+    else wrap();
   }
 
-  // Intro: headline and Love Apple rise in. Films only ever play on scroll.
-  const intro = gsap.timeline({ delay: 0.15, onComplete: finish });
+  function finish(elapsed = 0) {
+    // short cool-down so trackpad momentum can't trigger another film by itself
+    gsap.delayedCall(0.35, () => { busy = false; });
+    schedule(Math.max(1.2, SLOT - elapsed));
+  }
+
+  // Intro: headline and Love Apple rise in, then autoplay begins.
+  const intro = gsap.timeline({ delay: 0.15, onComplete: () => { busy = false; schedule(1.2); } });
   intro
     .from(root.querySelectorAll('.hero-title .split-line > span'), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, 0)
     .from(root.querySelectorAll('.hero-eyebrow, .hero-sub, [data-pack-copy="0"], .hero-foot'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.3)
     .fromTo(stageFilm, { scale: 1.06, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'power3.out' }, 0)
     .to(ghosts[0], { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.2);
 
-  // One step forward (+1) or back (-1). Returns false if there is nowhere to go.
-  function step(dir, done = finish) {
+  // One step forward (+1) or back (-1).
+  function step(dir, done) {
     const to = played + dir;
     if (to < 0 || to > STEPS) return false;
-    busy = true;
-    const tl = gsap.timeline({ onComplete: done });
+    if (dir > 0 && !loaded[to - 1]) {
+      busy = true;
+      Promise.race([packReady[to - 1], new Promise((r) => setTimeout(r, 2500))]).then(() => { busy = false; loaded[to - 1] = true; step(dir, done); });
+      return true;
+    }
+    busy = true; timer?.kill(); ringTween?.kill();
+    const tl = gsap.timeline({ onComplete: () => (done ? done() : finish(tl.duration())) });
     if (dir > 0) {
-      const i = to - 1;                       // film to play forward
+      const i = to - 1;
       if (i > 0) {
         setProgress(i, 0);
         tl.to(layers[i], { clipPath: 'circle(150% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, 0);
         swapText(tl, i - 1, i, 0);
         film(tl, i, 0.7, true);
-      } else {
-        film(tl, 0, 0, true);
-      }
+      } else film(tl, 0, 0, true);
     } else {
-      const i = played - 1;                   // film to play backwards
+      const i = played - 1;
       film(tl, i, 0, false);
       if (i > 0) {
         tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, dur(i) - 0.15);
@@ -196,12 +222,29 @@ export function initHeroFrames({ lenis } = {}) {
     return true;
   }
 
-  // Walk step by step to a target (used by the progress bars)
+  // Autoplay loop: from Changer back to Love Apple — the colours drain away, Love Apple plays.
+  function wrap() {
+    busy = true; timer?.kill(); ringTween?.kill();
+    setProgress(0, 0);
+    const tl = gsap.timeline({ onComplete: () => finish(tl.duration()) });
+    for (let i = STEPS - 1; i > 0; i--) {
+      tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, 0)
+        .to(fills[i], { scaleX: 0, duration: 0.6 }, 0);
+    }
+    swapText(tl, STEPS - 1, 0, 0);
+    film(tl, 0, 0.8, true);
+    played = 1;
+  }
+
+  // Walk step by step to a target (progress bars)
   function walkTo(target) {
     if (busy) return;
-    const run = () => (played === target ? finish() : step(Math.sign(target - played), run));
+    const run = () => (played === target ? finish(0) : step(Math.sign(target - played), run));
     run();
   }
+
+  const loaded = packs.map(() => false);
+  packReady.forEach((pr, i) => pr.then(() => (loaded[i] = true)));
 
   /* ---------- Scroll hold / release ---------- */
   const heroBottom = () => root.offsetTop + root.offsetHeight;
@@ -213,44 +256,44 @@ export function initHeroFrames({ lenis } = {}) {
 
   function engage() {
     if (engaged || reduced) return;
-    engaged = true;
+    engaged = true; releasing = false;
     if (lenis) { lenis.scrollTo(0, { immediate: true, force: true }); lenis.stop(); } else { scrollTo(0, 0); document.documentElement.style.overflow = 'hidden'; }
     obs.enable();
   }
   function release() {
     engaged = false; releasing = true;
     obs.disable();
-    const done = () => { releasing = false; };
     const y = heroBottom();
+    const done = () => { releasing = false; };
     if (lenis) {
       lenis.start();
       lenis.scrollTo(y, { duration: 1.3, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: done });
     } else {
       document.documentElement.style.overflow = '';
       scrollTo({ top: y, behavior: 'smooth' });
-      setTimeout(done, 1200);
     }
+    setTimeout(done, 1500); // safety: if the glide is interrupted, scrolling back up must still re-engage
   }
-  const loaded = packs.map(() => false);
-  packReady.forEach((pr, i) => pr.then(() => (loaded[i] = true)));
   function next() {
     if (busy) return;
     if (played >= STEPS) return release();
-    const i = played; // film about to play
-    if (!loaded[i]) {
-      // let its frames finish loading (max 2.5 s) so the film never stutters
-      busy = true;
-      Promise.race([packReady[i], new Promise((r) => setTimeout(r, 2500))]).then(() => { busy = false; step(1); });
-      return;
-    }
     step(1);
   }
-  function prev() { if (!busy) step(-1); }
+  function prev() {
+    if (busy) return;
+    if (played > 0) step(-1);
+  }
 
   const atTop = () => (lenis ? lenis.scroll : scrollY) <= 2;
   if (atTop()) engage();
-  const onScroll = () => { if (!engaged && !releasing && atTop()) engage(); };
+  const onScroll = () => {
+    if (engaged || !atTop()) return;
+    if (releasing && !(lenis && lenis.direction < 0)) return; // still gliding down
+    engage();
+  };
   lenis ? lenis.on('scroll', onScroll) : addEventListener('scroll', onScroll, { passive: true });
+
+  new IntersectionObserver(([e]) => { heroVisible = e.intersectionRatio > 0.5; heroVisible ? resumeAuto() : pauseAuto(); }, { threshold: [0, 0.5, 1] }).observe(root);
 
   addEventListener('keydown', (e) => {
     if (!engaged) return;
@@ -262,6 +305,12 @@ export function initHeroFrames({ lenis } = {}) {
     if (!engaged) { lenis ? lenis.scrollTo(0, { duration: 1.2, onComplete: () => { engage(); walkTo(i + 1); } }) : (scrollTo(0, 0), engage(), walkTo(i + 1)); return; }
     walkTo(i + 1);
   }));
+
+  // Pause the countdown while someone is reading the card
+  copies.forEach((c) => {
+    c.addEventListener('pointerenter', pauseAuto);
+    c.addEventListener('pointerleave', resumeAuto);
+  });
 
   // Gentle pointer parallax on the film (desktop)
   if (!mobile && !reduced) {

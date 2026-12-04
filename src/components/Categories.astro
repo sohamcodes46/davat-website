@@ -9,7 +9,8 @@ import { categories } from '../data/site.js';
     </div>
     <div class="cats-grid">
       {categories.map((c, i) => (
-        <a class={`cat ${c.shade}`} href={c.href} data-transition data-cat style={`--d:${i}`}>
+        <a class={`cat ${c.shade}`} href={c.href} data-transition data-cat data-tilt style={`--d:${i}`}>
+          <span class="cat-shine" aria-hidden="true"></span>
           <div class="cat-top">
             <span class="cat-idx">0{i + 1}</span>
             <span class="cat-go" aria-hidden="true">→</span>
@@ -18,7 +19,13 @@ import { categories } from '../data/site.js';
             {c.img && <img src={c.img} alt="" loading="lazy" class="cat-pack" />}
             {c.id === 'carbonated' && <img src="/img/pepyo.webp" alt="" loading="lazy" class="cat-pack cat-pack-2" />}
             {c.id === 'fruit' && <img src="/img/guava.webp" alt="" loading="lazy" class="cat-pack cat-pack-2" />}
-            {c.id === 'energy' && <span class="cat-can"><b>CHANGER</b></span>}
+            {c.id === 'energy' && (
+              <span class="cat-oxx" data-oxx>
+                <img src="/img/oxx-classic.webp" alt="" loading="lazy" class="cat-pack oxx-a" onerror="this.closest('[data-oxx]').classList.add('missing')" />
+                <img src="/img/oxx-prime.webp" alt="" loading="lazy" class="cat-pack oxx-b" onerror="this.closest('[data-oxx]').classList.add('missing')" />
+                <img src="/img/changer.webp" alt="" loading="lazy" class="cat-pack oxx-fallback" />
+              </span>
+            )}
             {c.id === 'water' && <span class="cat-water"><b>DAVAT</b></span>}
           </div>
           <div class="cat-text">
@@ -45,6 +52,19 @@ import { categories } from '../data/site.js';
   .cat-pack-2 { transform: translate(52%, 8%) rotate(8deg) scale(.86); opacity: 0; }
   .cat:hover .cat-pack:not(.cat-pack-2) { transform: translate(-22%, -4%) rotate(-7deg); }
   .cat:hover .cat-pack-2 { opacity: 1; transform: translate(30%, 2%) rotate(7deg) scale(.9); transition: transform .9s var(--ease), opacity .5s; }
+  .cat-shine { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 45%); opacity: 0; transition: opacity .5s; }
+  .cat:hover .cat-shine { opacity: 1; }
+  .cat { transform-style: preserve-3d; will-change: transform; }
+  .cat-oxx { grid-area: 1 / 1; position: relative; display: grid; place-items: end center; width: 100%; }
+  .cat-oxx .cat-pack { grid-area: 1 / 1; height: 240px; }
+  .oxx-a { transform: translateX(-40%) rotate(-7deg); z-index: 1; }
+  .oxx-b { transform: translateX(40%) rotate(7deg); }
+  .cat:hover .oxx-a { transform: translateX(-58%) rotate(-12deg) translateY(-8px); }
+  .cat:hover .oxx-b { transform: translateX(58%) rotate(12deg) translateY(-8px); }
+  .oxx-fallback { display: none; }
+  .cat-oxx.missing .oxx-a, .cat-oxx.missing .oxx-b { display: none; }
+  .cat-oxx.missing .oxx-fallback { display: block; }
+  .cat:hover .cat-oxx.missing .oxx-fallback { transform: rotate(-8deg) translateY(-8px); }
   .cat-can { width: 92px; height: 232px; border-radius: 14px / 10px; position: relative; display: grid; place-items: center; overflow: hidden;
     background:
       linear-gradient(90deg, rgba(0,20,40,.35), rgba(255,255,255,.0) 22%, rgba(255,255,255,.35) 38%, rgba(255,255,255,0) 52%, rgba(0,20,40,.3)),

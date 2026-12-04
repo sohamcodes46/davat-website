@@ -12,7 +12,8 @@ import { news } from '../data/site.js';
     </div>
     <div class="news-grid">
       {news.map((n, i) => (
-        <a class="story-card g-sage" href={n.href} data-transition data-reveal>
+        <a class="story-card g-sage" href={n.href} data-transition data-reveal data-tilt>
+          <span class="sc-bubble" aria-hidden="true"></span>
           <span class="eyebrow">{n.tag}</span>
           <h3 class="h3">{n.title}</h3>
           <p class="muted">{n.text}</p>
@@ -27,7 +28,13 @@ import { news } from '../data/site.js';
   .news-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(40px, 5vw, 64px); flex-wrap: wrap; }
   .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .story-card { border-radius: var(--radius); padding: 30px; min-height: 340px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; transition: transform .7s var(--ease), box-shadow .7s var(--ease); }
-  .story-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+  .story-card { position: relative; overflow: hidden; isolation: isolate; }
+  .story-card:hover { box-shadow: var(--shadow); }
+  .story-card > :not(.sc-bubble) { position: relative; }
+  .sc-bubble { position: absolute; right: -60px; top: -60px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.9), rgba(255,255,255,0)); transition: transform .9s var(--ease); z-index: 0; }
+  .story-card:hover .sc-bubble { transform: translate(-40px, 40px) scale(1.6); }
+  .story-card .h3 { transition: color .4s; }
+  .story-card:hover .h3 { color: var(--green); }
   .story-card .h3 { max-width: 16ch; }
   .story-card .link { justify-self: start; }
   @media (max-width: 900px) { .news-grid { grid-template-columns: 1fr; } .story-card { min-height: 260px; } }

@@ -2,7 +2,10 @@
 import { numbers } from '../data/site.js';
 ---
 <section class="nums section g-sage" id="numbers">
-  <div class="wrap">
+  <div class="fizz" aria-hidden="true">
+    {Array.from({ length: 18 }, (_, i) => <span style={`--x:${(i * 37) % 100}%; --s:${6 + ((i * 7) % 14)}px; --d:${7 + ((i * 5) % 9)}s; --dl:${-((i * 3) % 11)}s`}></span>)}
+  </div>
+  <div class="wrap" style="position:relative">
     <div class="nums-head">
       <h2 class="h1" data-split>A family name, <em>at scale</em>.</h2>
       <p class="muted" data-reveal>Figures marked <span class="verify">to verify</span> will be confirmed by Davat before launch.</p>
@@ -23,6 +26,14 @@ import { numbers } from '../data/site.js';
 </section>
 
 <style>
+  .nums { position: relative; overflow: hidden; }
+  .fizz { position: absolute; inset: 0; pointer-events: none; }
+  .fizz span { position: absolute; left: var(--x); bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(18,85,49,.18); background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.9), rgba(255,255,255,0) 60%); animation: rise var(--d) linear var(--dl) infinite; }
+  @keyframes rise { to { transform: translate(calc(sin(var(--d)) * 30px), -120vh); } }
+  .num { position: relative; transition: transform .5s var(--ease); }
+  .num::before { content: ""; position: absolute; left: 0; right: 28px; top: -1px; height: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+  .num:hover::before { transform: scaleX(1); }
+  .num:hover { transform: translateY(-4px); }
   .nums-head { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; margin-bottom: clamp(48px, 6vw, 88px); }
   .nums-head p { max-width: 360px; font-size: 16px; line-height: 24px; }
   .nums-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }

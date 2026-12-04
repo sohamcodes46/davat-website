@@ -43,18 +43,21 @@ export const heroPacks = [
     id: 'loveapple', name: 'Love Apple', category: 'Carbonated',
     kind: 'Apple juice-based drink', line: ['Crisp apple,', 'gently', 'sparkling.'],
     note: 'A familiar favourite at the family table, poured cold.',
+    tags: ['Apple juice-based', 'Tasty & fizzy'], img: '/img/loveapple.webp',
     shade: '#F6DEDA', accent: '#B5222A', href: '/brands/carbonated',
   },
   {
     id: 'mozzy', name: 'Mozzy', category: 'Fruit Drinks',
     kind: 'Mango drink', line: ['Ripe mango,', 'poured', 'slow.'],
     note: 'Summer sweetness from the first sip to the last.',
+    tags: ['Mango drink', '150 ml pack'], img: '/img/mozzy.webp',
     shade: '#FBE7C4', accent: '#C9781A', href: '/brands/fruit',
   },
   {
     id: 'changer', name: 'Changer', category: 'Energy Drinks',
     kind: 'Energy drink', line: ['Energy,', 'refined.', ''],
     note: 'A clean, bright lift for long days and late nights.',
+    tags: ['Energy drink', 'Slim can'], img: '/img/changer.webp',
     shade: '#D9E9F5', accent: '#1E7FA8', href: '/brands/energy',
   },
 ];

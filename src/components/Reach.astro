@@ -15,7 +15,7 @@ const hubs = { gj: [92, 346], rj: [118, 258], mp: [212, 318], mh: [178, 432] };
       <p class="lead muted" data-reveal>From Rajkot, Davat reaches families, retailers and distributors in four states, with new markets on the way.</p>
       <ul class="reach-list">
         {order.map((id, i) => (
-          <li data-reveal><span class="reach-dot"></span><span>{served[id]}</span><span class="reach-i">0{i + 1}</span></li>
+          <li data-reveal data-reach={id}><span class="reach-dot"></span><span>{served[id]}</span><span class="reach-i">0{i + 1}</span></li>
         ))}
       </ul>
       <a class="btn" href="/partner" data-transition data-reveal>Become a distributor <span class="arr">→</span></a>
@@ -47,6 +47,7 @@ const hubs = { gj: [92, 346], rj: [118, 258], mp: [212, 318], mh: [178, 432] };
       <div class="reach-tag" style={`left:${(rajkot[0] / 612) * 100}%; top:${(rajkot[1] / 696) * 100}%`}>
         <strong>Rajkot</strong><span>Home of Davat</span>
       </div>
+      <span class="map-tip" data-map-tip></span>
       <p class="reach-credit">Map: @svg-maps/india (CC BY 4.0). For illustration only.</p>
     </div>
   </div>
@@ -58,7 +59,13 @@ const hubs = { gj: [92, 346], rj: [118, 258], mp: [212, 318], mh: [178, 432] };
   .reach-copy { display: grid; gap: 26px; justify-items: start; }
   .reach-list { list-style: none; padding: 0; margin: 0; width: 100%; max-width: 420px; }
   .reach-list li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 20px; }
-  .reach-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+  .reach-list li { cursor: default; transition: padding .5s var(--ease), color .3s; }
+  .reach-list li.hot { padding-left: 10px; color: var(--green); }
+  .reach-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); transition: transform .4s var(--ease), box-shadow .4s; }
+  .reach-list li.hot .reach-dot { transform: scale(1.3); box-shadow: 0 0 0 5px var(--sage); }
+  .st.on.lit.hot { fill: #2a8a55; }
+  .map-tip { position: absolute; transform: translate(-50%, -130%); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 10px; font-size: 14px; line-height: 1.2; pointer-events: none; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  .map-tip.on { opacity: 1; }
   .reach-i { color: var(--stone); font-size: 16px; }
   .reach-map { position: relative; }
   .reach-map svg { width: 100%; height: auto; overflow: visible; }

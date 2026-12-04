@@ -1,41 +1,129 @@
+---
+const marquee = [
+  { name: 'Love Apple', img: '/img/loveapple.webp', shade: '#F6DEDA' },
+  { name: 'Mozzy', img: '/img/mozzy.webp', shade: '#FBE7C4' },
+  { name: 'Pepyo', img: '/img/pepyo.webp', shade: '#EFE0D6' },
+  { name: 'Lychee', img: '/img/lychee.webp', shade: '#F8DDE3' },
+  { name: 'Guava', img: '/img/guava.webp', shade: '#F7DCD2' },
+  { name: 'Limpoo', img: '/img/limpoo.webp', shade: '#E4EDCB' },
+  { name: 'Malty', img: '/img/malty.webp', shade: '#F0E3CD' },
+  { name: 'Soda', img: '/img/soda.webp', shade: '#DDEBF3' },
+  { name: 'Changer', img: '/img/changer.webp', shade: '#D9E9F5' },
+  { name: 'Oxx', img: '/img/oxx-classic.webp', shade: '#F6D8D3' },
+];
+const moments = [
+  ['The dinner table', 'A cold bottle passed around, everyone talking at once.'],
+  ['The festival season', 'Crates at the door, glasses raised for the whole street.'],
+  ['The long summer afternoon', 'The first sip after the heat, shared on the porch.'],
+];
+---
 <section class="story section" id="story">
   <div class="wrap story-grid">
-    <div class="story-head">
-      <p class="eyebrow" data-reveal><span lang="hi">छोटी छोटी खुशियाँ</span> · Small joys</p>
+    <div class="story-left">
+      <p class="eyebrow" data-reveal>Our story</p>
       <h2 class="h1" data-split>Small joys, <em>crafted</em> in Rajkot.</h2>
+
+      <div class="story-visual g-blush" data-story-visual>
+        <span class="story-sun" aria-hidden="true"></span>
+        <div class="story-fan" aria-hidden="true">
+          <img src="/img/pepyo.webp" alt="" loading="lazy" class="fan fan-l" />
+          <img src="/img/lychee.webp" alt="" loading="lazy" class="fan fan-r" />
+          <img src="/img/loveapple.webp" alt="" loading="lazy" class="fan fan-c" />
+        </div>
+        <div class="story-badge" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs><path id="badge-circle" d="M60 60 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0" /></defs>
+            <text><textPath href="#badge-circle">MADE IN RAJKOT · MADE WITH CARE · </textPath></text>
+          </svg>
+          <img src="/img/davat-logo.webp" alt="" />
+        </div>
+        <p class="story-caption"><span>Bottled near Rajkot</span><span>Poured across 4 states</span></p>
+      </div>
     </div>
+
     <div class="story-body">
       <p class="lead" data-reveal>
-        Davat is made for the moments families share: the dinner table, the festival season, the long summer afternoon.
-        From our plant near Rajkot, we pour traditional favourites and contemporary flavours for homes across
-        Gujarat, Maharashtra, Madhya Pradesh and Rajasthan.
+        Davat is made for the moments families share. From our plant near Rajkot, we pour traditional favourites
+        and contemporary flavours for homes across Gujarat, Maharashtra, Madhya Pradesh and Rajasthan.
       </p>
       <p class="quote story-quote" data-reveal>“Made with care in every bottle.”</p>
-      <div class="story-values" data-reveal>
-        <span>Warm</span><span>Honest</span><span>Familiar</span>
-      </div>
-      <a class="link" href="/about" data-transition data-reveal>Our story <span class="arr">→</span></a>
+      <ol class="story-moments">
+        {moments.map(([t, d], i) => (
+          <li data-reveal>
+            <span class="sm-n">0{i + 1}</span>
+            <div><p class="h3">{t}</p><p class="muted">{d}</p></div>
+            <span class="sm-dot" aria-hidden="true"></span>
+          </li>
+        ))}
+      </ol>
+      <a class="link" href="/about" data-transition data-reveal>Read our story <span class="arr">→</span></a>
     </div>
   </div>
-  <div class="story-marquee" aria-hidden="true">
+
+  <div class="story-marquee" data-mq>
     <div class="story-track" data-marquee>
-      <span>Love Apple</span><i>✦</i><span>Mozzy</span><i>✦</i><span>Pepyo</span><i>✦</i><span>Lychee</span><i>✦</i><span>Guava</span><i>✦</i><span>Limpoo</span><i>✦</i><span>Malty</span><i>✦</i><span>Changer</span><i>✦</i><span>Powermode</span><i>✦</i><span>Oxx</span><i>✦</i>
-      <span>Love Apple</span><i>✦</i><span>Mozzy</span><i>✦</i><span>Pepyo</span><i>✦</i><span>Lychee</span><i>✦</i><span>Guava</span><i>✦</i><span>Limpoo</span><i>✦</i><span>Malty</span><i>✦</i><span>Changer</span><i>✦</i><span>Powermode</span><i>✦</i><span>Oxx</span><i>✦</i>
+      {[0, 1].map((k) => marquee.map((m, i) => (
+        <>
+          <span class={`mq-name ${i % 2 ? 'it' : ''}`} data-mq-img={m.img} data-mq-shade={m.shade} aria-hidden={k ? 'true' : null}>{m.name}</span>
+          <i aria-hidden="true">✦</i>
+        </>
+      )))}
+    </div>
+    <div class="mq-preview" data-mq-preview aria-hidden="true">
+      <span class="mq-disc"></span>
+      <img alt="" />
     </div>
   </div>
 </section>
 
 <style>
-  .story { background: var(--cream); }
-  .story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 7vw, 120px); align-items: start; }
-  .story-head { display: grid; gap: 22px; position: sticky; top: 120px; }
-  .story-body { display: grid; gap: 32px; justify-items: start; padding-top: 8px; }
+  .story { background: var(--cream); overflow: hidden; }
+  .story-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 7vw, 120px); align-items: start; }
+  .story-left { display: grid; gap: 22px; }
+  .story-visual { position: relative; margin-top: 18px; border-radius: var(--radius); aspect-ratio: 5 / 4; overflow: hidden; isolation: isolate; }
+  .story-sun { position: absolute; left: 50%; top: 58%; width: 62%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, #fff 0%, rgba(255,255,255,.6) 55%, transparent 72%); z-index: -1; }
+  .story-fan { position: absolute; left: 0; right: 0; bottom: 5%; height: 78%; display: grid; grid-template-rows: 100%; place-items: end center; }
+  .fan { grid-area: 1 / 1; height: 86%; width: auto; max-width: none; transform-origin: 50% 100%; filter: drop-shadow(0 24px 22px rgba(31,26,23,.22)); will-change: transform; }
+  .fan-c { height: 100%; }
+  .story-badge { position: absolute; right: 18px; top: 18px; width: 116px; height: 116px; display: grid; place-items: center; background: #fff; border-radius: 50%; box-shadow: var(--shadow); }
+  .story-badge svg { position: absolute; inset: 0; animation: spin 18s linear infinite; }
+  .story-badge text { font-size: 10.5px; letter-spacing: 2.6px; fill: var(--green); font-weight: 600; font-family: var(--font-sans); }
+  .story-badge img { width: 52px; height: auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .story-caption { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .story-caption span { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.75); backdrop-filter: blur(8px); font-size: 14px; line-height: 1; font-weight: 500; }
+
+  .story-body { display: grid; gap: 30px; justify-items: start; padding-top: clamp(0px, 6vw, 96px); }
   .story-quote { color: var(--green); }
-  .story-values { display: flex; gap: 10px; flex-wrap: wrap; }
-  .story-values span { padding: 6px 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 500; }
-  .story-marquee { margin-top: clamp(80px, 10vw, 140px); overflow: hidden; border-block: 1px solid var(--line); padding: 22px 0; }
-  .story-track { display: flex; gap: 36px; width: max-content; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
-  .story-track i { font-style: normal; color: var(--red); font-size: .4em; align-self: center; }
-  .story-track span:nth-of-type(even) { font-family: var(--font-serif); font-style: italic; color: var(--green); }
-  @media (max-width: 860px) { .story-grid { grid-template-columns: 1fr; } .story-head { position: static; } }
+  .story-moments { list-style: none; padding: 0; margin: 0; width: 100%; counter-reset: m; }
+  .story-moments li { position: relative; display: grid; grid-template-columns: 48px 1fr 20px; gap: 12px; align-items: start; padding: 20px 0; border-top: 1px solid var(--line); transition: padding .5s var(--ease); }
+  .story-moments li:last-child { border-bottom: 1px solid var(--line); }
+  .story-moments li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform .7s var(--ease); }
+  .story-moments li:hover { padding-left: 8px; }
+  .story-moments li:hover::after { transform: scaleX(1); }
+  .story-moments .h3 { font-size: 22px; }
+  .story-moments .muted { margin-top: 4px; font-size: 16px; line-height: 24px; }
+  .sm-n { font-family: var(--font-serif); font-style: italic; color: var(--green); font-size: 20px; padding-top: 2px; }
+  .sm-dot { width: 10px; height: 10px; margin-top: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--green); transition: background .4s, transform .5s var(--ease); }
+  .story-moments li:hover .sm-dot { background: var(--green); transform: scale(1.3); }
+
+  /* Marquee with hover previews */
+  .story-marquee { position: relative; margin-top: clamp(80px, 10vw, 140px); border-block: 1px solid var(--line); padding: 22px 0; }
+  .story-track { display: flex; align-items: center; gap: 36px; width: max-content; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  .story-track i { font-style: normal; color: var(--red); font-size: .4em; }
+  .mq-name { position: relative; cursor: default; transition: color .4s, opacity .4s; }
+  .mq-name.it { font-family: var(--font-serif); font-style: italic; color: var(--green); }
+  .story-marquee.is-hover .mq-name { opacity: .35; }
+  .story-marquee.is-hover .mq-name.on { opacity: 1; }
+  .mq-preview { position: fixed; left: 0; top: 0; width: 220px; height: 260px; pointer-events: none; z-index: 70; transform: translate(-50%, -50%) scale(0); }
+  .mq-disc { position: absolute; left: 50%; top: 58%; width: 190px; height: 190px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--mq-shade, var(--blush)); box-shadow: 0 30px 60px -30px rgba(31,26,23,.45); transition: background .4s; }
+  .mq-preview img { position: absolute; left: 50%; bottom: 0; height: 250px; width: auto; transform: translateX(-50%); filter: drop-shadow(0 18px 18px rgba(31,26,23,.28)); }
+
+  @media (max-width: 860px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .story-body { padding-top: 0; }
+    .story-badge { width: 92px; height: 92px; }
+    .story-badge img { width: 40px; }
+  }
+  @media (hover: none) { .mq-preview { display: none; } }
 </style>

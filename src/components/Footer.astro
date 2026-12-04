@@ -5,8 +5,14 @@ const year = new Date().getFullYear();
 <footer class="ftr g-blush">
   <div class="wrap">
     <div class="ftr-sign">
-      <p class="display" data-split>Made for the moments <em>we share</em>.</p>
-      <img src="/img/davat-logo.webp" alt="Davat Soft Drinks" width="361" height="228" class="ftr-logo" loading="lazy" />
+      <p class="display ftr-wave" data-wave>Made for the moments <em>we share</em>.</p>
+      <div class="ftr-side">
+        <img src="/img/davat-logo.webp" alt="Davat Soft Drinks" width="361" height="228" class="ftr-logo" loading="lazy" />
+        <button class="ftr-top" data-top aria-label="Back to top">
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Back to top</span>
+        </button>
+      </div>
     </div>
 
     <div class="ftr-grid">
@@ -57,7 +63,14 @@ const year = new Date().getFullYear();
   .ftr { padding: clamp(88px, 10vw, 140px) 0 32px; }
   .ftr-sign { display: flex; justify-content: space-between; align-items: end; gap: 32px; padding-bottom: clamp(48px, 6vw, 88px); border-bottom: 1px solid var(--line); }
   .ftr-sign .display { max-width: 12ch; }
-  .ftr-logo { width: 150px; height: auto; flex: none; }
+  .ftr-logo { width: 150px; height: auto; flex: none; transition: transform .6s var(--ease); }
+  .ftr-logo:hover { transform: rotate(-6deg) scale(1.05); }
+  .ftr-side { display: grid; justify-items: end; gap: 18px; }
+  .ftr-top { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 18px; border-radius: 999px; background: #fff; font-weight: 500; font-size: 16px; box-shadow: 0 12px 30px -18px rgba(31,26,23,.4); transition: transform .5s var(--ease); }
+  .ftr-top svg { transition: transform .5s var(--ease); }
+  .ftr-top:hover svg { transform: translateY(-3px); }
+  .ftr-wave :global(.ch) { display: inline-block; transition: transform .45s var(--ease), color .3s; }
+  .ftr-wave :global(.ch:hover) { transform: translateY(-10px) rotate(-4deg); color: var(--green); }
   .ftr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1.3fr; gap: 32px; padding: 48px 0; }
   .ftr-grid ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
   .ftr-grid a { transition: color .3s; }
@@ -66,6 +79,6 @@ const year = new Date().getFullYear();
   .ftr-legal { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--line); font-size: 16px; color: var(--stone); }
   .ftr-legal ul { list-style: none; display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; }
   .ftr-legal a:hover, .ftr-legal button:hover { color: var(--ink); }
-  @media (max-width: 900px) { .ftr-grid { grid-template-columns: 1fr 1fr; } .ftr-sign { flex-direction: column; align-items: start; } }
+  @media (max-width: 900px) { .ftr-grid { grid-template-columns: 1fr 1fr; } .ftr-sign { flex-direction: column; align-items: start; } .ftr-side { justify-items: start; } }
   @media (max-width: 520px) { .ftr-grid { grid-template-columns: 1fr; } }
 </style>

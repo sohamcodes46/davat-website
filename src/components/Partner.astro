@@ -14,7 +14,8 @@
           ['Institutions', 'Supply for canteens, hotels and events.'],
         ].map(([t, d]) => (
           <li data-reveal>
-            <a href="/partner" data-transition>
+            <a href="/partner" data-transition data-fill>
+              <span class="partner-fill" aria-hidden="true"></span>
               <span class="h3">{t}</span>
               <span class="muted">{d}</span>
               <span class="partner-go" aria-hidden="true">→</span>
@@ -31,11 +32,15 @@
   .partner-card { border-radius: calc(var(--radius) * 1.5); padding: clamp(32px, 5vw, 72px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; overflow: hidden; }
   .partner-copy { display: grid; gap: 22px; }
   .partner-types { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .partner-types a { position: relative; display: grid; gap: 6px; padding: 22px 22px 54px; border-radius: 18px; background: rgba(255,255,255,.7); min-height: 160px; transition: background .4s, transform .6s var(--ease); }
-  .partner-types a:hover { background: #fff; transform: translateY(-4px); }
+  .partner-types a { position: relative; display: grid; gap: 6px; padding: 22px 22px 54px; border-radius: 18px; background: rgba(255,255,255,.75); min-height: 160px; overflow: hidden; isolation: isolate; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+  .partner-types a > :not(.partner-fill) { position: relative; z-index: 1; }
+  .partner-fill { position: absolute; left: var(--fx, 50%); top: var(--fy, 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--sage); z-index: 0; transform: scale(0); transition: transform .8s var(--ease); }
+  .partner-types a:hover .partner-fill { transform: scale(90); }
+  .partner-types a:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -24px rgba(18,85,49,.45); }
+  .partner-types a:hover .h3 { color: var(--green); }
   .partner-types .muted { font-size: 16px; line-height: 22px; }
-  .partner-go { position: absolute; left: 22px; bottom: 18px; color: var(--green); transition: transform .5s var(--ease); }
-  .partner-types a:hover .partner-go { transform: translateX(6px); }
+  .partner-go { position: absolute !important; left: 22px; bottom: 16px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--green); box-shadow: inset 0 0 0 1px rgba(18,85,49,.3); transition: transform .5s var(--ease), background .4s, color .4s; }
+  .partner-types a:hover .partner-go { transform: translateX(6px); background: var(--green); color: #fff; box-shadow: none; }
   @media (max-width: 900px) { .partner-card { grid-template-columns: 1fr; } }
   @media (max-width: 520px) { .partner-types { grid-template-columns: 1fr; } .partner-types a { min-height: 0; } }
 </style>
