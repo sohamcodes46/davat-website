@@ -5,10 +5,12 @@ import { Observer } from 'gsap/Observer';
 
 gsap.registerPlugin(Observer);
 
+// `secs` = how long each film takes to play on screen. Love Apple's clip has much faster
+// motion than the others, so it gets more time to feel the same pace.
 const PACKS = [
-  { id: 'loveapple', bg: '#F7DDD8', count: { d: 94, m: 63 } },
-  { id: 'mozzy', bg: '#FCE6C5', count: { d: 94, m: 63 } },
-  { id: 'changer', bg: '#DAE8F6', count: { d: 94, m: 63 } },
+  { id: 'loveapple', bg: '#F6DED8', count: { d: 78, m: 52 }, secs: 3.9 },
+  { id: 'mozzy', bg: '#FCE6C5', count: { d: 94, m: 63 }, secs: 2.9 },
+  { id: 'changer', bg: '#DAE8F6', count: { d: 94, m: 63 }, secs: 3.1 },
 ];
 const pad = (n) => String(n).padStart(3, '0');
 
@@ -124,13 +126,13 @@ export function initHeroFrames({ lenis } = {}) {
   const fills = [...root.querySelectorAll('.hero-dot-fill')];
   const dots = [...root.querySelectorAll('[data-dot]')];
   const stageFilm = root.querySelector('.hero-bg');
-  const FILM = mobile ? 2.4 : 2.7;   // seconds per film
+  const dur = (i) => packs[i].secs * (mobile ? 0.9 : 1);
 
   // `played` = how many films have run forward: 0 = Love Apple at its first frame,
   // 1 = Love Apple played, 2 = Mozzy played, 3 = Changer played. Scrolling down runs the
   // next film forward; scrolling up runs the current film backwards, then drains its colour.
   const STEPS = packs.length;
-  let played = 1, busy = true, engaged = false, releasing = false;
+  let played = 0, busy = true, engaged = false, releasing = false;
   const setProgress = (i, v) => { packs[i].progress = v; draw(packs[i]); };
 
   ghosts.forEach((g) => gsap.set(g, { yPercent: 110, opacity: 0 }));
@@ -140,8 +142,8 @@ export function initHeroFrames({ lenis } = {}) {
   fills.forEach((f) => gsap.set(f, { scaleX: 0, transformOrigin: 'left' }));
 
   const film = (tl, i, at, fwd = true) => tl
-    .fromTo(packs[i], { progress: fwd ? 0 : 1 }, { progress: fwd ? 1 : 0, duration: FILM, ease: 'power1.inOut', onUpdate: () => draw(packs[i]) }, at)
-    .fromTo(fills[i], { scaleX: fwd ? 0 : 1 }, { scaleX: fwd ? 1 : 0, duration: FILM, ease: 'power1.inOut' }, at);
+    .fromTo(packs[i], { progress: fwd ? 0 : 1 }, { progress: fwd ? 1 : 0, duration: dur(i), ease: 'sine.inOut', onUpdate: () => draw(packs[i]) }, at)
+    .fromTo(fills[i], { scaleX: fwd ? 0 : 1 }, { scaleX: fwd ? 1 : 0, duration: dur(i), ease: 'sine.inOut' }, at);
 
   function swapText(tl, from, to, at) {
     const fwd = to > from;
@@ -158,18 +160,13 @@ export function initHeroFrames({ lenis } = {}) {
     gsap.delayedCall(0.35, () => { busy = false; });
   }
 
-  // Intro: headline rises, then Love Apple's film plays once
+  // Intro: headline and Love Apple rise in. Films only ever play on scroll.
   const intro = gsap.timeline({ delay: 0.15, onComplete: finish });
   intro
     .from(root.querySelectorAll('.hero-title .split-line > span'), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, 0)
     .from(root.querySelectorAll('.hero-eyebrow, .hero-sub, [data-pack-copy="0"], .hero-foot'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.3)
     .fromTo(stageFilm, { scale: 1.06, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'power3.out' }, 0)
     .to(ghosts[0], { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.2);
-  intro.pause();
-  Promise.race([packReady[0], new Promise((r) => setTimeout(r, 3500))]).then(() => {
-    film(intro, 0, 0.5);
-    intro.play();
-  });
 
   // One step forward (+1) or back (-1). Returns false if there is nowhere to go.
   function step(dir, done = finish) {
@@ -191,8 +188,8 @@ export function initHeroFrames({ lenis } = {}) {
       const i = played - 1;                   // film to play backwards
       film(tl, i, 0, false);
       if (i > 0) {
-        tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, FILM - 0.15);
-        swapText(tl, i, i - 1, FILM - 0.15);
+        tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, dur(i) - 0.15);
+        swapText(tl, i, i - 1, dur(i) - 0.15);
       }
     }
     played = to;
@@ -234,10 +231,19 @@ export function initHeroFrames({ lenis } = {}) {
       setTimeout(done, 1200);
     }
   }
+  const loaded = packs.map(() => false);
+  packReady.forEach((pr, i) => pr.then(() => (loaded[i] = true)));
   function next() {
     if (busy) return;
-    if (played < STEPS) step(1);
-    else release();
+    if (played >= STEPS) return release();
+    const i = played; // film about to play
+    if (!loaded[i]) {
+      // let its frames finish loading (max 2.5 s) so the film never stutters
+      busy = true;
+      Promise.race([packReady[i], new Promise((r) => setTimeout(r, 2500))]).then(() => { busy = false; step(1); });
+      return;
+    }
+    step(1);
   }
   function prev() { if (!busy) step(-1); }
 
