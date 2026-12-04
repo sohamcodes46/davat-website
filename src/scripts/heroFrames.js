@@ -1,9 +1,9 @@
 // Davat homepage hero — scroll-scrubbed product films (Google Flow / Veo clips → WebP frame sequences).
 // Love Apple → Mozzy → Changer. Each pack has its own canvas inside a colour layer that "pours" in.
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Observer } from 'gsap/Observer';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(Observer);
 
 const PACKS = [
   { id: 'loveapple', bg: '#F7DDD8', count: { d: 94, m: 63 } },
@@ -43,13 +43,16 @@ export function initHeroFrames({ lenis } = {}) {
     if (!seen.has(n - 1)) out.push(n - 1);
     return out;
   };
+  const ready = [];
   async function loadAll() {
     await Promise.all(packs.map((p) => load(p, 0)));
-    for (const p of packs) {
+    for (const [i, p] of packs.entries()) {
       const ks = order(p.n);
-      for (let i = 0; i < ks.length; i += 6) await Promise.all(ks.slice(i, i + 6).map((k) => load(p, k)));
+      for (let j = 0; j < ks.length; j += 6) await Promise.all(ks.slice(j, j + 6).map((k) => load(p, k)));
+      ready[i]?.();
     }
   }
+  const packReady = packs.map((_, i) => new Promise((res) => (ready[i] = res)));
   loadAll();
 
   function nearest(p, k) {
@@ -110,50 +113,133 @@ export function initHeroFrames({ lenis } = {}) {
   resize();
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
-  /* ---------- Choreography ---------- */
+  /* ---------- Choreography: one gesture = one full film ----------
+     The hero is a single screen. While it is at the top of the page, scrolling is held:
+     each scroll / swipe / arrow key plays the next drink's film from start to end, and
+     nothing else can happen until it finishes. After the last drink, the next scroll
+     releases the page. Scrolling back up to the top re-engages it in reverse. */
   const ghosts = [...root.querySelectorAll('[data-ghost]')].map((el) => el.querySelectorAll('span'));
-  const copies = root.querySelectorAll('[data-pack-copy]');
-  const nows = root.querySelectorAll('[data-now]');
-  const fills = root.querySelectorAll('.hero-dot-fill');
-  const dots = root.querySelectorAll('[data-dot]');
+  const copies = [...root.querySelectorAll('[data-pack-copy]')];
+  const nows = [...root.querySelectorAll('[data-now]')];
+  const fills = [...root.querySelectorAll('.hero-dot-fill')];
+  const dots = [...root.querySelectorAll('[data-dot]')];
   const stageFilm = root.querySelector('.hero-bg');
+  const FILM = mobile ? 2.4 : 2.7;   // seconds per film
+  const LAST = packs.length - 1;
 
-  ghosts.forEach((g) => gsap.set(g, { yPercent: 110, opacity: 0 }));
-  gsap.timeline({ delay: 0.15 })
-    .from(root.querySelectorAll('.hero-title .split-line > span'), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, 0)
-    .from(root.querySelectorAll('.hero-eyebrow, .hero-sub, [data-pack-copy="0"], .hero-foot'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.3)
-    .fromTo(stageFilm, { scale: 1.08, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.6, ease: 'power3.out' }, 0)
-    .to(ghosts[0], { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.2);
+  let state = 0, busy = true, engaged = false, releasing = false;
+  const setProgress = (i, v) => { packs[i].progress = v; draw(packs[i]); };
 
-  const tl = gsap.timeline({ defaults: { ease: 'none' } });
-  const T = [0, 3.4, 6.8, 10];
-  const play = (i, from, to) => tl.fromTo(packs[i], { progress: 0 }, { progress: 1, duration: to - from, onUpdate: () => draw(packs[i]) }, from);
+  ghosts.forEach((g, i) => gsap.set(g, { yPercent: 110, opacity: 0 }));
+  copies.forEach((c, i) => i && gsap.set(c, { autoAlpha: 0 }));
+  nows.forEach((n, i) => i && gsap.set(n, { opacity: 0 }));
+  layers.forEach((l, i) => gsap.set(l, { clipPath: i ? 'circle(0% at 55% 110%)' : 'circle(150% at 55% 110%)' }));
+  fills.forEach((f) => gsap.set(f, { scaleX: 0, transformOrigin: 'left' }));
 
-  function swap(from, to, at) {
-    tl.fromTo(layers[to], { clipPath: 'circle(0% at 55% 110%)' }, { clipPath: 'circle(150% at 55% 110%)', duration: 1.2, ease: 'power2.inOut' }, at)
-      .to(ghosts[from], { yPercent: -110, opacity: 0, duration: 0.6, stagger: 0.03, ease: 'power2.in' }, at)
-      .fromTo(ghosts[to], { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, at + 0.6)
-      .to(copies[from], { autoAlpha: 0, y: -24, duration: 0.45 }, at)
-      .fromTo(copies[to], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, at + 0.7)
-      .to(nows[from], { opacity: 0, y: -10, duration: 0.4 }, at)
-      .fromTo(nows[to], { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5 }, at + 0.7);
+  const playFilm = (tl, i, at) => tl
+    .fromTo(packs[i], { progress: 0 }, { progress: 1, duration: FILM, ease: 'power1.inOut', onUpdate: () => draw(packs[i]) }, at)
+    .fromTo(fills[i], { scaleX: 0 }, { scaleX: 1, duration: FILM, ease: 'power1.inOut' }, at);
+
+  function finish() {
+    // short cool-down so trackpad momentum can't trigger the next film by itself
+    gsap.delayedCall(0.35, () => { busy = false; });
   }
 
-  play(0, 0, T[1] - 0.5);
-  swap(0, 1, T[1] - 0.4);
-  play(1, T[1] + 0.8, T[2] - 0.5);
-  swap(1, 2, T[2] - 0.4);
-  play(2, T[2] + 0.8, T[3]);
-  tl.fromTo(fills[0], { scaleX: 0 }, { scaleX: 1, duration: T[1] }, 0)
-    .fromTo(fills[1], { scaleX: 0 }, { scaleX: 1, duration: T[2] - T[1] }, T[1])
-    .fromTo(fills[2], { scaleX: 0 }, { scaleX: 1, duration: T[3] - T[2] }, T[2]);
+  // Intro: headline rises, then Love Apple's film plays once
+  const intro = gsap.timeline({ delay: 0.15, onComplete: finish });
+  intro
+    .from(root.querySelectorAll('.hero-title .split-line > span'), { yPercent: 110, duration: 1.1, ease: 'power4.out', stagger: 0.09 }, 0)
+    .from(root.querySelectorAll('.hero-eyebrow, .hero-sub, [data-pack-copy="0"], .hero-foot'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out', stagger: 0.08 }, 0.3)
+    .fromTo(stageFilm, { scale: 1.06, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'power3.out' }, 0)
+    .to(ghosts[0], { yPercent: 0, opacity: 1, duration: 1.2, ease: 'power4.out', stagger: 0.05 }, 0.2);
+  intro.pause();
+  Promise.race([packReady[0], new Promise((r) => setTimeout(r, 3500))]).then(() => {
+    playFilm(intro, 0, 0.5);
+    intro.play();
+  });
 
-  const st = ScrollTrigger.create({ trigger: root, start: 'top top', end: 'bottom bottom', animation: tl, scrub: reduced ? true : 0.6 });
+  function go(to) {
+    if (busy || to === state || to < 0 || to > LAST) return;
+    busy = true;
+    const from = state; state = to;
+    const fwd = to > from;
+    const tl = gsap.timeline({ onComplete: finish });
+    // text + ghost swap
+    tl.to(ghosts[from], { yPercent: fwd ? -110 : 110, opacity: 0, duration: 0.55, stagger: 0.03, ease: 'power2.in' }, 0)
+      .fromTo(ghosts[to], { yPercent: fwd ? 110 : -110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, 0.55)
+      .to(copies[from], { autoAlpha: 0, y: fwd ? -24 : 24, duration: 0.4 }, 0)
+      .fromTo(copies[to], { autoAlpha: 0, y: fwd ? 24 : -24 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.6)
+      .to(nows[from], { opacity: 0, duration: 0.3 }, 0)
+      .to(nows[to], { opacity: 1, duration: 0.4 }, 0.6);
+
+    if (fwd) {
+      // colour pours in from below, then the new film plays in full
+      for (let i = from + 1; i <= to; i++) {
+        setProgress(i, 0);
+        tl.to(layers[i], { clipPath: 'circle(150% at 55% 110%)', duration: 1.0, ease: 'power2.inOut' }, 0.05 * (i - from));
+        if (i < to) tl.set(fills[i], { scaleX: 1 }, 0);
+      }
+      playFilm(tl, to, 0.7);
+    } else {
+      // rewind: the colour drains away, revealing the previous drink where it rested
+      for (let i = from; i > to; i--) {
+        tl.to(layers[i], { clipPath: 'circle(0% at 55% 110%)', duration: 0.9, ease: 'power2.inOut' }, 0)
+          .to(fills[i], { scaleX: 0, duration: 0.6 }, 0)
+          .add(() => setProgress(i, 0), 0.9);
+      }
+      setProgress(to, 1);
+    }
+  }
+
+  /* ---------- Scroll hold / release ---------- */
+  const heroBottom = () => root.offsetTop + root.offsetHeight;
+  const obs = Observer.create({
+    target: window, type: 'wheel,touch', wheelSpeed: -1, tolerance: 14, preventDefault: true,
+    onUp: () => next(), onDown: () => prev(),
+  });
+  obs.disable();
+
+  function engage() {
+    if (engaged || reduced) return;
+    engaged = true;
+    if (lenis) { lenis.scrollTo(0, { immediate: true, force: true }); lenis.stop(); } else { scrollTo(0, 0); document.documentElement.style.overflow = 'hidden'; }
+    obs.enable();
+  }
+  function release() {
+    engaged = false; releasing = true;
+    obs.disable();
+    const done = () => { releasing = false; };
+    const y = heroBottom();
+    if (lenis) {
+      lenis.start();
+      lenis.scrollTo(y, { duration: 1.3, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: done });
+    } else {
+      document.documentElement.style.overflow = '';
+      scrollTo({ top: y, behavior: 'smooth' });
+      setTimeout(done, 1200);
+    }
+  }
+  function next() {
+    if (busy) return;
+    if (state < LAST) go(state + 1);
+    else release();
+  }
+  function prev() { if (!busy) go(state - 1); }
+
+  const atTop = () => (lenis ? lenis.scroll : scrollY) <= 2;
+  if (atTop()) engage();
+  const onScroll = () => { if (!engaged && !releasing && atTop()) engage(); };
+  lenis ? lenis.on('scroll', onScroll) : addEventListener('scroll', onScroll, { passive: true });
+
+  addEventListener('keydown', (e) => {
+    if (!engaged) return;
+    if (['ArrowDown', 'PageDown', ' ', 'Spacebar'].includes(e.key)) { e.preventDefault(); next(); }
+    if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+  });
 
   dots.forEach((d, i) => d.addEventListener('click', () => {
-    const f = [0.0, (T[1] + 0.8) / T[3], (T[2] + 0.8) / T[3]][i];
-    const y = st.start + (st.end - st.start) * f + (i ? 2 : 0);
-    lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' });
+    if (!engaged) { lenis ? lenis.scrollTo(0, { duration: 1.2, onComplete: () => { engage(); go(i); } }) : (scrollTo(0, 0), engage(), go(i)); return; }
+    go(i);
   }));
 
   // Gentle pointer parallax on the film (desktop)
@@ -162,5 +248,5 @@ export function initHeroFrames({ lenis } = {}) {
     const qy = gsap.quickTo(stageFilm, 'y', { duration: 1.2, ease: 'power3.out' });
     addEventListener('pointermove', (e) => { qx((e.clientX / innerWidth - 0.5) * -14); qy((e.clientY / innerHeight - 0.5) * -10); }, { passive: true });
   }
-  return { st };
+  return { go };
 }
