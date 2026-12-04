@@ -19,12 +19,9 @@ import { heroPacks } from '../data/site.js';
       ))}
     </div>
 
-    <!-- WebGL stage -->
-    <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
-
-    <!-- Fallback packs (no WebGL / reduced motion) -->
+    <!-- Still for no-JS / reduced motion -->
     <div class="hero-fallback" aria-hidden="true">
-      <img src="/img/loveapple.webp" alt="" />
+      <img src="/frames/loveapple/d/001.webp" alt="" />
     </div>
 
     <!-- Copy -->
@@ -79,25 +76,26 @@ import { heroPacks } from '../data/site.js';
   .hero { position: relative; height: 420vh; }
   .hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
-  .hero-bg, .hero-bg-layer, .hero-ghosts, .hero-canvas { position: absolute; inset: 0; }
-  .hero-bg-layer { background: radial-gradient(120% 90% at 62% 58%, var(--shade) 0%, color-mix(in srgb, var(--shade) 55%, #fff) 45%, #fff 100%); clip-path: circle(0% at 60% 110%); }
-  .hero-bg-layer[data-bg="0"] { clip-path: circle(150% at 60% 110%); }
+  .hero-bg { position: absolute; inset: -16px; will-change: transform; }
+  .hero-bg-layer, .hero-ghosts { position: absolute; inset: 0; }
+  .hero-bg-layer { background: var(--shade); clip-path: circle(0% at 55% 110%); }
+  .hero-bg-layer[data-bg="0"] { clip-path: circle(150% at 55% 110%); }
+  .hero-bg-layer :global(.hero-film) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-  .hero-ghosts { display: grid; place-items: end center; padding-bottom: 7vh; pointer-events: none; }
-  .hero-ghost { grid-area: 1 / 1; display: flex; font-weight: 700; font-size: clamp(110px, 21vw, 340px); line-height: .8; letter-spacing: -0.045em; color: var(--accent); opacity: .085; white-space: nowrap; transform: translateX(6vw); }
+  .hero-ghosts { display: grid; place-items: end center; padding-bottom: 5vh; pointer-events: none; z-index: 1; mix-blend-mode: multiply; }
+  .hero-ghost { grid-area: 1 / 1; display: flex; font-weight: 700; font-size: clamp(110px, 21vw, 340px); line-height: .8; letter-spacing: -0.045em; color: var(--accent); opacity: .14; white-space: nowrap; transform: translateX(6vw); }
   .hero-ghost span { display: inline-block; transform: translateY(110%); opacity: 0; }
 
-  .hero-canvas { width: 100%; height: 100%; z-index: 2; }
-  .hero-fallback { display: none; position: absolute; inset: 0; place-items: center; z-index: 2; }
-  .hero-fallback img { height: 64vh; width: auto; transform: translateX(8vw) rotate(-6deg); filter: drop-shadow(0 30px 30px rgba(31,26,23,.25)); }
-  .no-webgl .hero-fallback { display: grid; }
+  .hero-fallback { display: none; position: absolute; inset: 0; z-index: 0; background: #F7DDD8; }
+  .hero-fallback img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; max-width: none; }
+  .no-js .hero-fallback, .no-webgl .hero-fallback { display: block; }
 
-  .hero-copy { position: relative; z-index: 3; height: 100%; display: grid; grid-template-columns: 1.05fr 1fr .9fr; align-items: center; pointer-events: none; padding-top: 40px; }
+  .hero-copy { position: relative; z-index: 3; height: 100%; display: grid; grid-template-columns: 1fr 1.3fr .85fr; align-items: center; pointer-events: none; padding-top: 40px; }
   .hero-copy a, .hero-copy button { pointer-events: auto; }
   .hero-left { grid-column: 1; display: grid; gap: 22px; align-self: center; }
   .hero-title { max-width: 9ch; }
   .hero-right { grid-column: 3; display: grid; align-self: center; }
-  .hero-pack-copy { grid-area: 1 / 1; display: grid; gap: 16px; justify-items: start; max-width: 340px; opacity: 0; visibility: hidden; }
+  .hero-pack-copy { grid-area: 1 / 1; display: grid; gap: 14px; justify-items: start; max-width: 330px; opacity: 0; visibility: hidden; padding: 24px 26px; border-radius: 22px; background: rgba(255, 255, 255, .58); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 20px 50px -30px rgba(31,26,23,.35); }
   .hero-pack-copy[data-pack-copy="0"] { opacity: 1; visibility: visible; }
   .hero-idx { color: var(--green); margin-right: 8px; }
   .hero-line { color: var(--ink); }
@@ -124,7 +122,8 @@ import { heroPacks } from '../data/site.js';
     .hero-title { font-size: clamp(40px, 9vw, 64px); max-width: none; }
     .hero-sub { display: none; }
     .hero-right { grid-column: 1; grid-row: 3; align-self: end; }
-    .hero-pack-copy { max-width: 300px; gap: 8px; }
+    .hero-pack-copy { max-width: 300px; gap: 8px; padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+    .hero-ghost { opacity: .1; }
     .hero-note { display: none; }
     .hero-ghost { transform: none; font-size: 34vw; }
     .hero-ghosts { padding-bottom: 24vh; }

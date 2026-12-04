@@ -240,7 +240,7 @@ if (document.querySelector('[data-hero]')) {
   if (reduced) {
     html.classList.add('no-webgl');
   } else {
-    import('./hero3d.js').then(({ initHero }) => initHero({ lenis })).catch((err) => {
+    import('./heroFrames.js').then(({ initHeroFrames }) => initHeroFrames({ lenis })).catch((err) => {
       console.error('[Davat] hero failed', err);
       html.classList.add('no-webgl');
     });
